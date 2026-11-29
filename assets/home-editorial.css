@@ -1,0 +1,396 @@
+/* Homepage editorial system.
+   Display: Libre Caslon Display (OFL, Google / Impallari).
+   Sans: Manrope variable (OFL, The Manrope Project).
+   Accent: #63e6c1 only.
+   The wordmark colour on LIFE is the existing header colour, #7ae6c6, left unchanged. */
+
+@font-face {
+  font-family: "Libre Caslon Display";
+  src: url("/assets/fonts/libre-caslon-display-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Caslon Fallback";
+  src: local("Georgia");
+  size-adjust: 104%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial");
+  size-adjust: 102%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --ink: #07110f;
+  --ink-2: #0c1916;
+  --panel: #101c19;
+  --ivory: #f3f6f2;
+  --muted: #c3cec8;
+  --mint: #63e6c1;
+  --line: #2a4038;
+  --nav-h: 64px;
+  --measure: 40rem;
+  --wrap: 1120px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--ivory);
+  font: 400 17px/1.6 Manrope, "Manrope Fallback", system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, summary { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+::selection { background: var(--mint); color: var(--ink); }
+
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 80;
+  background: var(--mint);
+  color: var(--ink);
+  padding: 8px 12px;
+  font-weight: 700;
+}
+
+/* Header. Wordmark markup and LIFE colour match the current site. */
+.home-nav {
+  position: sticky;
+  top: 0;
+  z-index: 41;
+  background: #091510;
+  border-bottom: 1px solid #284139;
+  color: #eff8f2;
+  font: 600 .875rem/1.4 Manrope, "Manrope Fallback", system-ui, sans-serif;
+}
+.home-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  max-width: 1480px;
+  min-height: var(--nav-h);
+  margin: auto;
+  padding: 0 clamp(16px, 3vw, 42px);
+}
+.home-nav a { color: inherit; text-decoration: none; }
+.home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  letter-spacing: .06em;
+  font-weight: 800;
+}
+.home-brand img { display: block; width: 34px; height: 34px; }
+.home-brand b { color: #7ae6c6; }
+.home-nav-links { display: flex; align-items: center; gap: clamp(14px, 2vw, 31px); }
+.home-nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.home-nav a:hover, .home-menu summary:hover { color: var(--mint); }
+.home-menu { display: none; position: relative; }
+.home-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #48645a;
+  border-radius: 5px;
+}
+.home-menu > summary::-webkit-details-marker { display: none; }
+.home-menu > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--mint);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.home-menu[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.home-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+  padding: 8px 16px 12px;
+  background: #10231d;
+  border: 1px solid #48645a;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 14px 40px #0008;
+}
+.home-menu-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid #2b423a;
+}
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
+.eyebrow {
+  display: block;
+  margin: 0 0 14px;
+  color: var(--mint);
+  font: 600 11px/1.4 Manrope, "Manrope Fallback", sans-serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.display {
+  margin: 0;
+  font-family: "Libre Caslon Display", "Caslon Fallback", Georgia, serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -.03em;
+  line-height: .98;
+  text-wrap: balance;
+}
+h1.display { font-size: clamp(40px, 9.2vw, 84px); max-width: 12em; }
+h2.display { font-size: clamp(38px, 5vw, 68px); max-width: 16ch; }
+.promise {
+  max-width: 34rem;
+  margin: 18px 0 0;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--ivory);
+}
+.deck { max-width: var(--measure); margin: 14px 0 0; color: var(--muted); }
+.band { padding: clamp(72px, 10vw, 120px) 0; scroll-margin-top: 76px; }
+.band + .band { border-top: 1px solid var(--line); }
+#research, #discover { scroll-margin-top: 76px; }
+.text-link {
+  color: var(--ivory);
+  border-bottom: 1px solid var(--mint);
+  padding-bottom: 1px;
+}
+.links-row { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; }
+.links-row a { min-height: 44px; display: inline-flex; align-items: center; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.btn.primary { background: var(--mint); color: var(--ink); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.quiet { background: transparent; color: var(--ivory); border-color: rgba(243, 246, 242, .38); }
+.btn.quiet:hover { border-color: var(--mint); }
+
+/* Hero */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(100svh - var(--nav-h));
+  background: var(--ink);
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero picture, .hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero img {
+  object-fit: cover;
+  object-position: 78% 42%;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, transparent 12%, rgba(8, 16, 14, .35) 34%, rgba(8, 16, 14, .92) 62%, #081410 100%);
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100%);
+  padding: 28px clamp(18px, 5vw, 56px) clamp(28px, 6vw, 64px);
+}
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+.credit { margin: 16px 0 0; max-width: 40rem; color: #b7c2bc; font-size: 13px; line-height: 1.45; }
+
+/* Verdict */
+.verdict-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 36px;
+}
+.verdict-card {
+  margin: 0;
+  padding: 22px 22px 24px;
+  background: var(--panel);
+  border: 1px dashed rgba(99, 230, 193, .55);
+}
+.verdict-card h3 { margin: 0 0 8px; font: 400 32px/1.05 "Libre Caslon Display", "Caslon Fallback", Georgia, serif; }
+.verdict-card p:last-child { margin: 0; color: var(--muted); }
+
+/* Minds */
+.minds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 14px;
+  margin-top: 36px;
+}
+.mind { margin: 0; }
+.mind a { display: block; }
+.mind img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: #183028;
+}
+.mind h3 { margin: 12px 0 0; font: 600 16px/1.3 Manrope, "Manrope Fallback", sans-serif; }
+.mind p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.note { max-width: var(--measure); margin: 28px 0 0; color: var(--muted); font-size: 15px; }
+.credits { margin-top: 18px; color: var(--muted); font-size: 14px; }
+.credits summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.credits a { border-bottom: 1px solid var(--mint); }
+.credits ul { margin: 0 0 8px; padding-left: 18px; }
+.credits li { margin: 6px 0; }
+
+/* Brief */
+.brief-layout { display: grid; gap: 28px; max-width: 720px; }
+.signup { margin-top: 8px; }
+.fields { display: grid; gap: 12px; }
+.field { display: grid; gap: 6px; }
+.field span { font-size: 13px; letter-spacing: .04em; color: var(--muted); }
+.signup input[type="email"], .signup input[name="name"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #315044;
+  border-radius: 2px;
+  background: #0c1916;
+  color: var(--ivory);
+}
+.signup input:user-invalid { outline: 2px solid var(--ivory); }
+.interest-options { margin: 14px 0; }
+.interest-options summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ivory); }
+.checks { display: grid; grid-template-columns: 1fr; gap: 4px 16px; padding: 8px 0 4px; }
+.checks label, .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  line-height: 1.4;
+}
+.checks input, .consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--mint); }
+.fine { color: var(--muted); font-size: 14px; }
+.signup .actions { margin: 16px 0 8px; }
+
+/* Footer directory — former homepage sections live on these hubs. */
+.site-footer { border-top: 1px solid var(--line); padding: 48px 0 20px; background: var(--ink-2); }
+.foot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+.site-footer .foot-label {
+  margin: 0 0 8px;
+  font: 600 12px/1.4 Manrope, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+.site-footer ul { list-style: none; margin: 0; padding: 0; }
+.site-footer li a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); }
+.site-footer li a:hover { color: var(--ivory); }
+.legal {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: #9fb0a8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.legal a { color: var(--ivory); margin: 0 10px; display: inline-flex; align-items: center; min-height: 44px; }
+.legal span { display: block; margin-top: 6px; }
+
+/* Film */
+.film-overlay[hidden] { display: none !important; }
+.film-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 4vw, 40px);
+  background: rgba(7, 18, 15, .97);
+}
+.film-shell { width: min(100%, 1080px); }
+.film-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.film-screen { aspect-ratio: 16 / 9; background: #000; }
+.film-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+@media (min-width: 720px) {
+  .checks { grid-template-columns: 1fr 1fr; }
+  .verdict-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .minds-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px; }
+  .foot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .hero { align-items: center; }
+  .hero img { object-position: 73% center; }
+  .hero::after {
+    background:
+      linear-gradient(90deg, rgba(6, 16, 15, .94) 0%, rgba(6, 16, 15, .72) 34%, rgba(6, 16, 15, .15) 62%, transparent 78%),
+      linear-gradient(180deg, transparent 40%, rgba(6, 16, 15, .55) 100%);
+  }
+  .hero-copy { padding-left: clamp(40px, 6vw, 88px); }
+  .brief-layout { grid-template-columns: .9fr 1.1fr; max-width: none; align-items: start; gap: 48px; }
+}
+@media (max-width: 860px) {
+  :root { --nav-h: 58px; }
+  .home-nav-inner { min-height: var(--nav-h); }
+  .home-nav-links { display: none; }
+  .home-menu { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

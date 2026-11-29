@@ -51,25 +51,24 @@ for path in ROOT.rglob('*.html'):
 
 assert seen == set(MERCHANTS), ('partner missing', seen)
 home = (ROOT / 'index.html').read_text()
-opening = home[home.index('<section class="intro-carousel ultra-intro"'):home.index('</section>', home.index('<section class="intro-carousel ultra-intro"'))]
-# A user-controlled highlights reel replaces the old intrusive Ultrahuman film takeover.
-assert 'class="intro-pause"' in opening and 'class="intro-replay"' not in opening
-assert 'data-intro-video="iGMujrDlkKA"' in opening, 'BiVACOR film missing'
-assert len(re.findall(r'<article class="intro-slide', opening)) == 5, 'highlight reel should have five slides'
-assert 'class="intro-video-overlay"' in opening and 'data-intro-video-close' in opening
-assert '<div class="ultra-film"' not in opening, 'old auto-playing film panel returned'
-assert '/assets/intro-highlight-reel.css' in home and '/assets/founder-editorial.css' in home
+# Editorial homepage: one BiVACOR opening. The five-slide reel and the founder
+# lifestyle montage are retired from this page. The film id and the investigational
+# wording stay. ultrahuman-intro.js is unchanged for any page that still loads it.
+assert 'data-intro-video="iGMujrDlkKA"' in home, 'BiVACOR film missing'
+assert 'investigational' in home.lower(), 'BiVACOR must stay an investigational device'
+assert 'Australian Government' in home, 'government film credit missing'
+assert 'class="intro-slide' not in home, 'extra carousel slides returned'
+assert 'class="intro-replay"' not in home
+assert 'intro-video-overlay' in home and 'data-intro-video-close' in home
+assert '<div class="ultra-film"' not in home, 'old auto-playing film panel returned'
+assert 'id="founder-perspective"' not in home, 'founder montage returned to the homepage'
+approved_asset = 'adam-founder-lifestyle-branded-2026.webp'
+assert approved_asset not in home, 'founder lifestyle image still on the homepage'
+assert (ROOT / 'assets' / approved_asset).is_file(), 'lifestyle artwork file missing from the repo'
+for stale in ('founder-adam-original-formal.png', 'founder-adam-original-blue-shirt.png', 'founder-adam-ecoflow-event.png', 'adam-founder-editorial-v3.webp'):
+    assert stale not in home, ('old founder image on homepage', stale)
 intro_js = (ROOT / 'assets/ultrahuman-intro.js').read_text()
 assert '7600' in intro_js and 'schedule()' in intro_js and 'closeVideo()' in intro_js
-# The founder-approved brand editorial replaces the old photo tiles.
-opening_founder = home[home.index('id="founder-perspective"'):home.index('</section>', home.index('id="founder-perspective"'))]
-approved_asset = 'adam-founder-lifestyle-branded-2026.webp'
-assert approved_asset in opening_founder, 'approved Youtopia lifestyle artwork missing'
-assert (ROOT / 'assets' / approved_asset).is_file(), 'approved lifestyle artwork asset not present'
-assert 'AI-assisted lifestyle editorial' in opening_founder, 'artwork must be described as a brand concept'
-assert 'Adam Richards' in opening_founder and 'Youtopia Life' in opening_founder
-for stale in ('founder-adam-original-formal.png', 'founder-adam-original-blue-shirt.png', 'founder-adam-ecoflow-event.png', 'adam-founder-editorial-v3.webp'):
-    assert stale not in opening_founder, ('old founder image still in feature', stale)
 assert 'iherb' not in (ROOT / 'shop/index.html').read_text().lower(), 'iHerb must remain off public shop'
 for page in ('index.html', 'shop/index.html', 'wearables/index.html', 'articles/index.html'):
     t = (ROOT / page).read_text()

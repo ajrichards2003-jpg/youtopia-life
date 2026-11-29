@@ -52,6 +52,17 @@ for tag, ref in p.assets:
 assert p.newsletter_count == 1, f'Expected one newsletter form, found {p.newsletter_count}'
 assert any(x.get('name') == 'email' and x.get('type') == 'email' and 'required' in x for x in p.inputs), 'Newsletter email required field missing'
 assert any(x.get('name') == 'weekly-consent' and 'required' in x for x in p.inputs), 'Newsletter consent missing'
-assert 'weekly' in p.ids and 'frontier' in p.ids, 'Core homepage sections missing'
+# The long homepage retired the frontier block. The editorial page keeps the
+# Evidence Brief (weekly) and the sections that replaced the old stack.
+for section in ('top', 'method', 'verdict', 'minds', 'weekly'):
+    assert section in p.ids, ('homepage section missing', section)
+assert 'frontier' not in p.ids, 'retired frontier block returned to the homepage'
 assert not missing, 'Missing local homepage assets: ' + repr(missing)
+home_css = (ROOT / 'assets' / 'home-editorial.css').read_text(encoding='utf-8')
+page = (ROOT / 'index.html').read_text(encoding='utf-8')
+for banned in ('#9af5d1', '#7ce7bf', '#55dfb8', '#28694f'):
+    assert banned not in home_css.lower() and banned not in page.lower(), ('near-mint still on homepage', banned)
+assert '#63e6c1' in home_css.lower(), 'brand mint missing'
+assert '.home-brand b { color: #7ae6c6; }' in home_css, 'wordmark colour changed'
+assert 'hero-titanium-rotor.png' not in page, 'unoptimised hero PNG still referenced'
 print(f'PASS: {p.images} images, {len(p.assets)} asset references, newsletter and key sections validated')

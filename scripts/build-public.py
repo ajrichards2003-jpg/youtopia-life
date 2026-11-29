@@ -35,6 +35,8 @@ PUBLIC_EXTS = {
 # Unconfirmed partner pages are not published (302 to /shop/ in netlify.toml).
 GATED = ("products/otra/", "products/aeternum/", "products/einstar/", "products/ape-born/", "products/sinocare/",
          "articles/sinocare-home-monitoring.html", "articles/ape-born-muscle-stimulation.html", "articles/otra-eyewear-style-guide.html")
+# Kept in the repo, not served. The homepage must not show an image of Adam.
+UNPUBLISHED = {"assets/adam-founder-lifestyle-branded-2026.webp"}
 
 if PUBLIC.exists():
     rmtree(PUBLIC)
@@ -55,7 +57,7 @@ for source in ROOT.rglob("*"):
             continue
     elif source.suffix.lower() not in PUBLIC_EXTS:
         continue
-    if rel.as_posix().startswith(GATED):
+    if rel.as_posix().startswith(GATED) or rel.as_posix() in UNPUBLISHED:
         continue
     target = PUBLIC / rel
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -183,7 +185,6 @@ if 'data-cta="primary"' not in (PUBLIC / "index.html").read_text(encoding="utf-8
 required = [
     "index.html", "404.html", "sitemap.xml",
     "assets/ultrahuman-intro.js", "assets/intro-highlight-reel.css",
-    "assets/adam-founder-lifestyle-branded-2026.webp",
     "assets/analytics.js", "assets/analytics-consent.js", "assets/posthog-boot.js",
     "body/index.html",
 ]

@@ -30,7 +30,7 @@
       "cover": "/the-mind/covers/001",
       "coverWidth": 1080,
       "coverHeight": 1350,
-      "coverAlt": "Placeholder cover, AI-generated still. A dark sphere, a bowl of white flowers and a glass of water on black marble.",
+      "coverAlt": "Placeholder cover, AI-generated still. A dark sphere and white flowers in a bowl on black marble.",
       "status": "forthcoming",
       "sensitive": false,
       "slug": "001-gratitude"
@@ -56,7 +56,7 @@
       "cover": "/the-mind/covers/003",
       "coverWidth": 1080,
       "coverHeight": 1350,
-      "coverAlt": "Placeholder cover, AI-generated still. An hourglass and an old key before a bright doorway.",
+      "coverAlt": "Placeholder cover, AI-generated still. An old key on a stone plinth before an open doorway.",
       "status": "forthcoming",
       "sensitive": false,
       "slug": "003-goal-setting"
@@ -69,11 +69,19 @@
       "cover": "/the-mind/covers/004",
       "coverWidth": 1080,
       "coverHeight": 1350,
-      "coverAlt": "Placeholder cover, AI-generated still. A classical bust seen from behind, facing a dark mirror.",
+      "coverAlt": "Placeholder cover, AI-generated still. Two hands, one open and one pointing, before a dark mirror.",
       "status": "published",
       "sensitive": true,
       "pilot": true,
       "slug": "004-self-talk",
+      "film": {
+        "src": "/the-mind/film/004-self-talk.mp4",
+        "poster": "/the-mind/film/004-self-talk-poster.webp",
+        "width": 720,
+        "height": 1280,
+        "label": "Watch the film",
+        "credit": "Pilot film · Nº 004 · Self-Talk · AI-generated"
+      },
       "essay": {
         "moment": {
           "placeholder": true,
@@ -254,7 +262,7 @@
       "cover": "/the-mind/covers/005",
       "coverWidth": 1080,
       "coverHeight": 1350,
-      "coverAlt": "Placeholder cover, AI-generated still. A rough dark stone set on a cracked marble plinth.",
+      "coverAlt": "Placeholder cover, AI-generated still. A rough stone on a marble plinth beside an empty plinth.",
       "status": "forthcoming",
       "sensitive": true,
       "slug": "005-emotional-healing"

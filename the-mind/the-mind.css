@@ -97,7 +97,7 @@ a { color: inherit; }
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   box-shadow: 0 0 0 1px rgba(244, 241, 234, 0.14);
 }
 .hero-cover figcaption,
@@ -210,7 +210,7 @@ a { color: inherit; }
 }
 .chapter .issue:last-child a { border-bottom: 1px solid var(--line); }
 .issue picture { display: block; width: 112px; aspect-ratio: 4 / 5; }
-.issue img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.issue img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .issue-kicker {
   display: flex;
   flex-wrap: wrap;
@@ -439,6 +439,7 @@ a { color: inherit; }
   .hero-cover img {
     width: min(38vw, 520px);
     height: auto;
+    object-fit: contain;
   }
   .hero h1 .name { font-size: clamp(4.4rem, 5.6vw, 6.4rem); }
   .hero h1 .rest { font-size: 1.2rem; }
@@ -596,6 +597,23 @@ a { color: inherit; }
 }
 .issue-list { margin-top: .5rem; }
 .issue-list .credit { margin: 1.25rem 0 0; }
+.film {
+  margin: 3.25rem 0 3.75rem;
+  max-width: 360px;
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  background: #000;
+}
+.film figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 14px;
+}
 
 @keyframes mind-rise {
   from { opacity: 0; transform: translateY(12px); }

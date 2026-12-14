@@ -283,6 +283,22 @@ def render_essay(episode):
                     folio=t(f"THE MIND · {numero(episode['number'])}"),
                 )
             )
+            film = episode.get("film")
+            if film:
+                blocks.append(
+                    "<figure class=\"film\"><video controls playsinline preload=\"none\" "
+                    "poster=\"{poster}\" width=\"{width}\" height=\"{height}\">"
+                    "<source src=\"{src}\" type=\"video/mp4\"></video>"
+                    "<figcaption><span class=\"cap\">{label}</span>"
+                    "<span class=\"credit\">{credit}</span></figcaption></figure>".format(
+                        poster=attr(film["poster"]),
+                        width=int(film["width"]),
+                        height=int(film["height"]),
+                        src=attr(film["src"]),
+                        label=t(film.get("label") or "Watch the film"),
+                        credit=t(film.get("credit") or ""),
+                    )
+                )
     return "\n".join(blocks)
 
 
@@ -558,6 +574,9 @@ def guard(series, pages):
             raise SystemExit(f"Landing contents does not link to {key}")
     if 'class="drop"' not in pages["004-self-talk"] or 'class="pull"' not in pages["004-self-talk"]:
         raise SystemExit("Pilot essay is missing the drop cap or pull quote")
+    pilot = pages["004-self-talk"]
+    if 'preload="none"' not in pilot or "autoplay" in pilot or "playsinline" not in pilot:
+        raise SystemExit("Pilot film must use playsinline, preload none, and no autoplay")
 
 
 def main():
@@ -572,7 +591,7 @@ def main():
     (out_dir / "index.html").write_text(pages["index"], encoding="utf-8")
     keep = {ep["slug"] for ep in series["episodes"]}
     keep.update(ch["slug"] for ch in series["chapters"])
-    keep.update({"covers", "fonts"})
+    keep.update({"covers", "fonts", "film"})
     for child in out_dir.iterdir():
         if not child.is_dir() or child.name in keep:
             continue

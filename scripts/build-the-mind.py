@@ -376,19 +376,35 @@ def render_landing(series):
             chapters.append(block)
         else:
             later.append(block)
-    image = "/the-mind/covers/004-1080.webp"
-    html = f"""{head(series, "THE MIND | Youtopia Life", TAGLINE, ORIGIN + "/the-mind/", image, "Placeholder cover for Nº 004, Self-Talk. An AI-generated still.")}
+    image = f"{lead['cover']}-1080.webp" if lead and lead.get("cover") else "/the-mind/covers/004-1080.webp"
+    image_alt = (lead or {}).get("coverAlt") or "Placeholder cover for Nº 004, Self-Talk. An AI-generated still."
+    hero_sizes = "(min-width: 900px) min(38vw, 520px), calc(100vw - 40px)"
+    preload_html = ""
+    cover_html = ""
+    if lead and lead.get("cover"):
+        preload_html = preload(lead, hero_sizes)
+        kicker = t(numero(lead["number"])) + " · " + t(lead["title"])
+        if lead.get("pilot"):
+            kicker += " · Pilot"
+        cover_html = (
+            f'<figure class="hero-cover">{picture(lead, hero_sizes, "eager", "high")}'
+            f"<figcaption>{kicker}</figcaption></figure>"
+        )
+    html = f"""{head(series, "THE MIND | Youtopia Life", TAGLINE, ORIGIN + "/the-mind/", image, image_alt, preload_html)}
 <!-- THE MIND preview. Robots follow the-mind/series.json key "indexable". -->
 <body class="mind mind-home">
 <a class="skip" href="#contents">Skip to contents</a>
 <header class="hero" id="hero">
 <div class="frame">
 {mast("Nº 001–020")}
+<div class="hero-stage">
+{cover_html}
 <div class="hero-body">
 <h1><span class="name">THE MIND.</span> <span class="rest">The most extraordinary frontier is within us. Question everything. Including yourself. Stay curious.</span></h1>
 <hr class="rule">
 {button}
 <p class="hero-meta">Twenty episodes · Four chapters</p>
+</div>
 </div>
 </div>
 </header>

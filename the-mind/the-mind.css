@@ -57,32 +57,45 @@ a { color: inherit; }
 .mast-brand { display: flex; gap: 8px; flex-wrap: wrap; }
 .mast-meta { margin: 0; color: var(--muted); }
 
-.hero {
-  min-height: 100svh;
-  display: flex;
-}
-.hero .frame {
+.hero { padding-bottom: 36px; }
+.hero .frame { width: min(1180px, calc(100% - 40px)); }
+.hero-stage {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
-  padding-bottom: 36px;
+  gap: 22px;
+  margin-top: 18px;
 }
-.hero-body { margin-top: auto; max-width: 920px; }
+.hero-cover { margin: 0; }
+.hero-cover picture { display: block; }
+.hero-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0 0 1px rgba(244, 241, 234, 0.14);
+}
+.hero-cover figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font: 600 .68rem/1.4 var(--sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.hero-body { max-width: 38rem; }
 .hero h1 { margin: 0; font-weight: 400; }
 .hero h1 .name {
   display: block;
   font-family: var(--serif);
-  font-size: clamp(2.85rem, 12.6vw, 8.4rem);
-  line-height: .84;
+  font-size: clamp(2.7rem, 11.4vw, 4.6rem);
+  line-height: .86;
   letter-spacing: -.045em;
   white-space: nowrap;
 }
 .hero h1 .rest {
   display: block;
-  max-width: 34em;
-  margin-top: .9em;
+  max-width: 28em;
+  margin-top: .65em;
   font-family: var(--sans);
-  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+  font-size: clamp(1.02rem, 2.4vw, 1.28rem);
   font-weight: 400;
   line-height: 1.45;
   letter-spacing: 0;
@@ -91,7 +104,7 @@ a { color: inherit; }
 .rule {
   width: 56px;
   height: 2px;
-  margin: 28px 0;
+  margin: 20px 0;
   border: 0;
   background: var(--mint);
 }
@@ -372,6 +385,24 @@ a { color: inherit; }
 .colophon a { color: var(--ink); }
 .colophon nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 
+@media (min-width: 900px) {
+  .hero-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 36px 64px;
+    align-items: center;
+    margin-top: 28px;
+  }
+  .hero-cover { grid-column: 2; grid-row: 1; justify-self: end; }
+  .hero-body { grid-column: 1; grid-row: 1; }
+  .hero-cover img {
+    width: min(38vw, 520px);
+    height: auto;
+  }
+  .hero h1 .name { font-size: clamp(4.4rem, 5.6vw, 6.4rem); }
+  .hero h1 .rest { font-size: 1.2rem; }
+  .hero .rule { margin: 26px 0; }
+}
 @media (min-width: 800px) {
   .ch-head {
     display: grid;

@@ -5,7 +5,7 @@
   "coverFiles": {
     "widths": [320, 640, 1080],
     "formats": ["avif", "webp"],
-    "note": "Each episode cover value is a URL stem. Files are {stem}-{width}.avif and {stem}-{width}.webp. Replace those files to swap artwork. coverWidth and coverHeight reserve the 4:5 layout."
+    "note": "Each episode cover value is a URL stem. Files are {stem}-{width}.avif and {stem}-{width}.webp at the widths listed. To swap artwork, replace those files in place and keep the stem. coverWidth and coverHeight reserve the 4:5 layout."
   },
   "support": {
     "lead": "If this brings something up, you don't have to carry it alone.",
@@ -16,10 +16,10 @@
     ]
   },
   "chapters": [
-    {"id": "I", "title": "The relationship with yourself", "from": 1, "to": 5},
-    {"id": "II", "title": "The invisible mind", "from": 6, "to": 10},
-    {"id": "III", "title": "The patterns that shape us", "from": 11, "to": 15},
-    {"id": "IV", "title": "The art of being human", "from": 16, "to": 20}
+    {"id": "I", "slug": "chapter-i", "title": "The relationship with yourself", "from": 1, "to": 5, "standfirst": "Placeholder. The opening lines for this chapter have not been written."},
+    {"id": "II", "slug": "chapter-ii", "title": "The invisible mind", "from": 6, "to": 10, "standfirst": "Placeholder. The opening lines for this chapter have not been written."},
+    {"id": "III", "slug": "chapter-iii", "title": "The patterns that shape us", "from": 11, "to": 15, "standfirst": "Placeholder. The opening lines for this chapter have not been written."},
+    {"id": "IV", "slug": "chapter-iv", "title": "The art of being human", "from": 16, "to": 20, "standfirst": "Placeholder. The opening lines for this chapter have not been written."}
   ],
   "episodes": [
     {

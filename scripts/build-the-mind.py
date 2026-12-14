@@ -25,10 +25,7 @@ SECTIONS = (
     ("prompt", "The prompt"),
     ("sources", "Sources"),
 )
-FONTS = (
-    "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400"
-    "&family=Libre+Caslon+Display&display=swap"
-)
+COVER_CREDIT = "Placeholder cover · AI-generated still"
 
 
 def t(value):
@@ -45,6 +42,11 @@ def numero(number):
 
 def href_for(episode):
     return f"/the-mind/{episode['slug']}/"
+
+
+def chapter_href(chapter):
+    slug = chapter.get("slug") or f"chapter-{chapter['id'].lower()}"
+    return f"/the-mind/{slug}/"
 
 
 def chapter_for(series, episode):
@@ -150,11 +152,7 @@ def head(series, title, description, canonical, image=None, image_alt=None, prel
 <link rel="canonical" href="{attr(canonical)}">
 <meta name="theme-color" content="#090909">
 <link rel="icon" href="/assets/youtopia-mark-transparent.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/the-mind/the-mind.css">
-<link rel="stylesheet" href="{FONTS}" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="{FONTS}"></noscript>
 {preload_html}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Youtopia Life">
@@ -249,8 +247,12 @@ def render_essay(episode):
         flag = "Placeholder" if section.get("placeholder") else section.get("label")
         flag_html = f'<p class="flag">{t(flag)}</p>' if flag else ""
         body = []
+        first_paragraph = True
         for paragraph in section.get("paragraphs") or []:
-            body.append(f"<p>{t(paragraph)}</p>")
+            drop = key == "moment" and first_paragraph
+            first_paragraph = False
+            cls = ' class="drop"' if drop else ""
+            body.append(f"<p{cls}>{t(paragraph)}</p>")
         for line in section.get("lines") or []:
             body.append(
                 "<figure class=\"stat\"><blockquote>{text}</blockquote>"
@@ -270,9 +272,17 @@ def render_essay(episode):
             works = "\n".join(render_source(work) for work in section.get("works") or [])
             body.append(f'<ol class="sources">\n{works}\n</ol>')
         blocks.append(
-            f'<section class="block" id="{key}"><p class="idx">{index:02d}</p>'
+            f'<section class="block reveal" id="{key}"><p class="idx">{index:02d}</p>'
             f"<h2>{heading}</h2>{flag_html}{''.join(body)}</section>"
         )
+        if key == "moment" and episode.get("question"):
+            blocks.append(
+                "<blockquote class=\"pull\"><p>{question}</p>"
+                "<footer>{folio}</footer></blockquote>".format(
+                    question=t(episode["question"]),
+                    folio=t(f"THE MIND · {numero(episode['number'])}"),
+                )
+            )
     return "\n".join(blocks)
 
 
@@ -310,9 +320,13 @@ def render_episode(series, episode):
     question = f'<p class="dek">{t(episode["question"])}</p>' if episode.get("question") else ""
     figure = ""
     if episode.get("cover"):
+        cap = t(numero(episode["number"]))
+        if episode.get("title"):
+            cap += " · " + t(episode["title"])
         figure = (
             f'<figure class="cover">{picture(episode, sizes, "eager", "high")}'
-            f"<figcaption>Placeholder cover · AI-generated still</figcaption></figure>"
+            f'<figcaption><span class="cap">{cap}</span>'
+            f'<span class="credit">{t(COVER_CREDIT)}</span></figcaption></figure>'
         )
     if episode["status"] == "published":
         essay = render_essay(episode)
@@ -329,14 +343,15 @@ def render_episode(series, episode):
         byline = f'<p class="held">{t(held)}</p>'
     support = support_block(series) if episode["sensitive"] else ""
     where = (
-        f'<p class="where"><a href="/the-mind/#chapter-{ch["id"]}">Chapter {t(ch["id"])}</a>'
+        f'<p class="where"><a href="{chapter_href(ch)}">Chapter {t(ch["id"])}</a>'
         f' · {t(ch["title"])} · {span}</p>'
     )
+    folio = f"THE MIND · {numero(episode['number'])} · Chapter {ch['id']}"
     html = f"""{head(series, page_title, description, canonical, image, episode.get("coverAlt"), preload_html)}
 <!-- THE MIND preview. Robots follow the-mind/series.json key "indexable". -->
 <body class="mind mind-episode">
 <a class="skip" href="#story">Skip to the essay</a>
-<header class="frame">{mast(numero(episode["number"]))}</header>
+<header class="frame">{mast(folio)}</header>
 <main class="frame" id="story">
 {where}
 <p class="ep-kicker">{t(kicker)}</p>
@@ -367,15 +382,6 @@ def render_landing(series):
             f'data-cta-label="Read {numero(lead["number"])} {lead["title"]}" '
             f'data-placement="hero">Read {t(numero(lead["number"]))}</a>'
         )
-    chapters = []
-    later = []
-    for ch in series["chapters"]:
-        group = [ep for ep in episodes if ep["chapter"] == ch["id"]]
-        block = render_chapter(ch, group)
-        if ch["id"] == "I":
-            chapters.append(block)
-        else:
-            later.append(block)
     image = f"{lead['cover']}-1080.webp" if lead and lead.get("cover") else "/the-mind/covers/004-1080.webp"
     image_alt = (lead or {}).get("coverAlt") or "Placeholder cover for Nº 004, Self-Talk. An AI-generated still."
     hero_sizes = "(min-width: 900px) min(38vw, 520px), calc(100vw - 40px)"
@@ -388,7 +394,8 @@ def render_landing(series):
             kicker += " · Pilot"
         cover_html = (
             f'<figure class="hero-cover">{picture(lead, hero_sizes, "eager", "high")}'
-            f"<figcaption>{kicker}</figcaption></figure>"
+            f'<figcaption><span class="cap">{kicker}</span>'
+            f'<span class="credit">{t(COVER_CREDIT)}</span></figcaption></figure>'
         )
     html = f"""{head(series, "THE MIND | Youtopia Life", TAGLINE, ORIGIN + "/the-mind/", image, image_alt, preload_html)}
 <!-- THE MIND preview. Robots follow the-mind/series.json key "indexable". -->
@@ -396,7 +403,7 @@ def render_landing(series):
 <a class="skip" href="#contents">Skip to contents</a>
 <header class="hero" id="hero">
 <div class="frame">
-{mast("Nº 001–020")}
+{mast("THE MIND · Nº 001–020")}
 <div class="hero-stage">
 {cover_html}
 <div class="hero-body">
@@ -410,10 +417,57 @@ def render_landing(series):
 </header>
 <main class="frame contents" id="contents">
 <p class="contents-label">Contents</p>
-{''.join(chapters)}
-<div class="later">
-{''.join(later)}
-</div>
+<ol class="toc">
+{render_toc(series)}
+</ol>
+</main>
+{footer(series)}
+</body>
+</html>
+"""
+    return html
+
+
+def render_toc(series):
+    items = []
+    for chapter in series["chapters"]:
+        span = f"{chapter['from']:03d}–{chapter['to']:03d}"
+        items.append(
+            "<li class=\"reveal\"><a href=\"{href}\">"
+            "<span class=\"toc-num\">{num}</span>"
+            "<span class=\"toc-copy\"><span class=\"toc-title\">{title}</span>"
+            "<span class=\"toc-range\">{span}</span></span></a></li>".format(
+                href=chapter_href(chapter),
+                num=t(chapter["id"]),
+                title=t(chapter["title"]),
+                span=span,
+            )
+        )
+    return "\n".join(items)
+
+
+def render_chapter_page(series, chapter):
+    episodes = [ep for ep in sorted(series["episodes"], key=lambda item: item["number"]) if ep["chapter"] == chapter["id"]]
+    span = f"{chapter['from']:03d}–{chapter['to']:03d}"
+    title = f"Chapter {chapter['id']} · {chapter['title']} | THE MIND | Youtopia Life"
+    description = chapter.get("standfirst") or "Placeholder. The opening lines for this chapter have not been written."
+    canonical = ORIGIN + chapter_href(chapter)
+    standfirst = chapter.get("standfirst") or description
+    html = f"""{head(series, title, description, canonical)}
+<!-- THE MIND preview. Robots follow the-mind/series.json key "indexable". -->
+<body class="mind mind-chapter">
+<a class="skip" href="#chapter-contents">Skip to contents</a>
+<header class="frame">{mast(f"THE MIND · Chapter {chapter['id']}")}</header>
+<main class="frame opener" id="chapter">
+<p class="label">Chapter {t(chapter["id"])}</p>
+<p class="opener-num" aria-hidden="true">{t(chapter["id"])}</p>
+<h1>{t(chapter["title"])}</h1>
+<p class="flag">Placeholder</p>
+<p class="standfirst">{t(standfirst)}</p>
+<hr class="hairline">
+<p class="label" id="chapter-contents">Contents · {span}</p>
+{render_chapter(chapter, episodes)}
+<p class="where"><a href="/the-mind/">THE MIND</a> · {span}</p>
 </main>
 {footer(series)}
 </body>
@@ -423,36 +477,36 @@ def render_landing(series):
 
 
 def render_chapter(chapter, episodes):
-    span = f"{chapter['from']:03d}–{chapter['to']:03d}"
-    head_html = (
-        f'<header class="ch-head"><p class="ch-id">{t(chapter["id"])}</p>'
-        f'<h2 class="ch-title">{t(chapter["title"])}</h2>'
-        f'<p class="ch-range">{span}</p></header>'
-    )
     untitled = all(not ep.get("title") and not ep.get("cover") for ep in episodes)
     if untitled:
         slots = []
         for ep in episodes:
             slots.append(
-                f'<li><a href="{href_for(ep)}" aria-label="{attr(numero(ep["number"]) + ", forthcoming")}">{ep["number"]:03d}</a></li>'
+                "<li class=\"reveal\"><a href=\"{href}\" aria-label=\"{label}\">"
+                "<span class=\"folio-num\">{num}</span><span class=\"folio-state\">Forthcoming</span></a></li>".format(
+                    href=href_for(ep),
+                    label=attr(numero(ep["number"]) + ", forthcoming"),
+                    num=f"{ep['number']:03d}",
+                )
             )
-        body = f'<p class="ch-note">Forthcoming</p><ul class="slots">{"".join(slots)}</ul>'
-    else:
-        rows = []
-        for ep in episodes:
-            status = "Pilot" if ep.get("pilot") else ("Read" if ep["status"] == "published" else "Forthcoming")
-            question = f'<p class="issue-q">{t(ep["question"])}</p>' if ep.get("question") else ""
-            title = f'<h3>{t(ep["title"])}</h3>' if ep.get("title") else '<p class="issue-q">Forthcoming</p>'
-            thumb = ""
-            if ep.get("cover"):
-                thumb = picture(ep, "(min-width: 800px) 140px, 112px", "lazy", alt="")
-            rows.append(
-                f'<article class="issue"><a href="{href_for(ep)}">'
-                f'<div><p class="issue-kicker"><span>{t(numero(ep["number"]))}</span><span>{t(status)}</span></p>'
-                f'{title}{question}</div>{thumb}</a></article>'
-            )
-        body = "".join(rows)
-    return f'<section class="chapter" id="chapter-{chapter["id"]}">{head_html}{body}</section>'
+        return f'<ol class="folio-list">{"".join(slots)}</ol>'
+    rows = []
+    for ep in episodes:
+        status = "Pilot" if ep.get("pilot") else ("Read" if ep["status"] == "published" else "Forthcoming")
+        question = f'<p class="issue-q">{t(ep["question"])}</p>' if ep.get("question") else ""
+        title = f'<p class="issue-title">{t(ep["title"])}</p>' if ep.get("title") else '<p class="issue-q">Forthcoming</p>'
+        thumb = ""
+        if ep.get("cover"):
+            thumb = picture(ep, "(min-width: 800px) 140px, 120px", "lazy", alt="")
+        rows.append(
+            f'<article class="issue reveal"><a href="{href_for(ep)}">'
+            f'<div><p class="issue-kicker"><span>{t(numero(ep["number"]))}</span><span>{t(status)}</span></p>'
+            f'{title}{question}</div>{thumb}</a></article>'
+        )
+    credit = ""
+    if any(ep.get("cover") for ep in episodes):
+        credit = f'<p class="credit">{t(COVER_CREDIT)}</p>'
+    return f'<div class="issue-list">{"".join(rows)}</div>{credit}'
 
 
 def guard(series, pages):
@@ -495,6 +549,15 @@ def guard(series, pages):
             raise SystemExit(f"Pilot episode is missing the section {heading}")
     if "<h2>The finding</h2>" in pages["006"]:
         raise SystemExit("A forthcoming slot invented an essay section")
+    for chapter in series["chapters"]:
+        key = chapter["slug"]
+        html = pages[key]
+        if "Placeholder" not in html:
+            raise SystemExit(f"{key} is missing its placeholder standfirst")
+        if f'href="{chapter_href(chapter)}"' not in pages["index"]:
+            raise SystemExit(f"Landing contents does not link to {key}")
+    if 'class="drop"' not in pages["004-self-talk"] or 'class="pull"' not in pages["004-self-talk"]:
+        raise SystemExit("Pilot essay is missing the drop cap or pull quote")
 
 
 def main():
@@ -503,11 +566,15 @@ def main():
     pages = {"index": render_landing(series)}
     for episode in series["episodes"]:
         pages[episode["slug"]] = render_episode(series, episode)
+    for chapter in series["chapters"]:
+        pages[chapter["slug"]] = render_chapter_page(series, chapter)
     guard(series, pages)
     (out_dir / "index.html").write_text(pages["index"], encoding="utf-8")
     keep = {ep["slug"] for ep in series["episodes"]}
+    keep.update(ch["slug"] for ch in series["chapters"])
+    keep.update({"covers", "fonts"})
     for child in out_dir.iterdir():
-        if not child.is_dir() or child.name in keep or child.name == "covers":
+        if not child.is_dir() or child.name in keep:
             continue
         index = child / "index.html"
         if index.is_file() and "THE MIND preview" in index.read_text(encoding="utf-8"):
@@ -517,8 +584,12 @@ def main():
         folder = out_dir / episode["slug"]
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(pages[episode["slug"]], encoding="utf-8")
+    for chapter in series["chapters"]:
+        folder = out_dir / chapter["slug"]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(pages[chapter["slug"]], encoding="utf-8")
     state = "indexable" if series["indexable"] else "noindex, nofollow"
-    print(f"THE MIND: {len(series['episodes'])} episodes, landing page, robots {state}")
+    print(f"THE MIND: {len(series['episodes'])} episodes, {len(series['chapters'])} chapters, landing page, robots {state}")
 
 
 if __name__ == "__main__":

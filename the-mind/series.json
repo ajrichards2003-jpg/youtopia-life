@@ -1,0 +1,278 @@
+{
+  "indexable": false,
+  "indexableNote": "Single preview flag. false writes noindex, nofollow on every THE MIND page and keeps the series out of the sitemap. Set true when the series should be indexed, then add the page URLs to sitemap.xml.",
+  "tagline": "THE MIND. The most extraordinary frontier is within us. Question everything. Including yourself. Stay curious.",
+  "coverFiles": {
+    "widths": [320, 640, 1080],
+    "formats": ["avif", "webp"],
+    "note": "Each episode cover value is a URL stem. Files are {stem}-{width}.avif and {stem}-{width}.webp. Replace those files to swap artwork. coverWidth and coverHeight reserve the 4:5 layout."
+  },
+  "support": {
+    "lead": "If this brings something up, you don't have to carry it alone.",
+    "contacts": [
+      {"name": "Lifeline", "display": "13 11 14", "tel": "131114"},
+      {"name": "Beyond Blue", "display": "1300 22 4636", "tel": "1300224636"},
+      {"name": "In an emergency, call", "display": "000", "tel": "000"}
+    ]
+  },
+  "chapters": [
+    {"id": "I", "title": "The relationship with yourself", "from": 1, "to": 5},
+    {"id": "II", "title": "The invisible mind", "from": 6, "to": 10},
+    {"id": "III", "title": "The patterns that shape us", "from": 11, "to": 15},
+    {"id": "IV", "title": "The art of being human", "from": 16, "to": 20}
+  ],
+  "episodes": [
+    {
+      "number": 1,
+      "chapter": "I",
+      "title": "Gratitude",
+      "question": "Did one bad moment get to name your whole day?",
+      "cover": "/the-mind/covers/001",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "Placeholder cover, AI-generated still. A dark sphere, a bowl of white flowers and a glass of water on black marble.",
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "001-gratitude"
+    },
+    {
+      "number": 2,
+      "chapter": "I",
+      "title": "Neuroplasticity",
+      "question": "When did you last let yourself be a beginner?",
+      "cover": "/the-mind/covers/002",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "Placeholder cover, AI-generated still. A dark sculpted brain with a maze-like surface and a thin mint line.",
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "002-neuroplasticity"
+    },
+    {
+      "number": 3,
+      "chapter": "I",
+      "title": "Goal Setting",
+      "question": "What day of the week is 'someday'?",
+      "cover": "/the-mind/covers/003",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "Placeholder cover, AI-generated still. An hourglass and an old key before a bright doorway.",
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "003-goal-setting"
+    },
+    {
+      "number": 4,
+      "chapter": "I",
+      "title": "Self-Talk",
+      "question": "If you stopped being hard on yourself, what are you afraid would happen?",
+      "cover": "/the-mind/covers/004",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "Placeholder cover, AI-generated still. A classical bust seen from behind, facing a dark mirror.",
+      "status": "published",
+      "sensitive": true,
+      "pilot": true,
+      "slug": "004-self-talk",
+      "essay": {
+        "moment": {
+          "placeholder": true,
+          "paragraphs": [
+            "Final prose for this section has not been written. The briefed scene in the research dossier is: missing a deadline, then a voice in your head: \"You're useless. You always do this.\""
+          ]
+        },
+        "finding": {
+          "placeholder": true,
+          "paragraphs": [
+            "The essay's finding has not been written. The lines below are copied exactly from the research dossier's cleared stat-card wording. They are source lines, not finished article prose. This page adds no findings of its own."
+          ],
+          "lines": [
+            {
+              "text": "In four experiments, people who met a failure with self-compassion studied longer for a hard test, not less.",
+              "source": "Breines & Chen 2012, PSPB 38(9):1133–1143"
+            },
+            {
+              "text": "Across seven studies of 585 people, coaching yourself by name, not 'I', reduced distress and improved performance under pressure.",
+              "source": "Kross et al. 2014, JPSP 106(2):304–324"
+            },
+            {
+              "text": "Third-person self-talk reduced a brain marker of emotional reaction within the first second, without signs of extra mental effort.",
+              "source": "Moser et al. 2017, Sci Rep 7:4519"
+            },
+            {
+              "text": "Across 27 trials, self-compassion training reduced self-criticism, stress, anxiety and depression.",
+              "source": "Ferrari et al. 2019, Mindfulness (ACU, Sydney)"
+            },
+            {
+              "text": "Perfectionism among college students in the US, Canada and the UK rose steadily from 1989 to 2016.",
+              "source": "Curran & Hill 2019, Psych Bull 145(4):410–429"
+            },
+            {
+              "text": "For many of us, there's a voice, and how it speaks to us matters.",
+              "source": "Alderson-Day & Fernyhough 2015; Hurlburt et al. 2013"
+            },
+            {
+              "text": "Australian researchers found psychologists with more self-compassion reported less stress.",
+              "source": "Finlay-Jones et al. 2015, PLoS ONE (Curtin)"
+            }
+          ]
+        },
+        "question": {
+          "placeholder": true,
+          "paragraphs": [
+            "The essay has not yet stayed with this question. The dossier's deeper question is: \"Is the harsh voice really what keeps you going, or just what you've always had?\""
+          ]
+        },
+        "experiment": {
+          "placeholder": true,
+          "paragraphs": [
+            "These are candidate experiments copied from the research dossier. They are not a finished programme, and they are not a treatment."
+          ],
+          "items": [
+            {
+              "name": "The friend test",
+              "meta": "2 minutes, after a setback",
+              "body": "Write what your inner voice said. Rewrite it as you'd say it to a close friend who made the same mistake. Then write one thing you'll do next.",
+              "note": "Dossier note: self-compassion after failure → self-improvement motivation (Breines & Chen). Self-kindness vs self-judgment (Neff, 2003)."
+            },
+            {
+              "name": "Say your name",
+              "meta": "Before a stressful moment",
+              "body": "Before a stressful moment (a pitch, a hard conversation), silently coach yourself using your own name. The dossier's worked example puts a personal name in the coaching sentence. That name is left blank here.",
+              "note": "Dossier note: non-first-person self-talk → less distress, better performance, challenge appraisal (Kross, 2014; N = 585). Fast and low-effort (Moser, 2017)."
+            },
+            {
+              "name": "The fear audit",
+              "meta": "One week",
+              "body": "Answer the episode question in writing: \"If I stopped being hard on myself, I'm afraid I'd…\" Then, for one week, test that prediction. Track one goal with a kind-but-honest voice and check whether effort actually dropped.",
+              "note": "Dossier note: fears of compassion (Gilbert, 2011) vs the experimental finding that self-compassion raises improvement motivation (Breines & Chen)."
+            }
+          ],
+          "closing": [
+            "If self-criticism feels overwhelming or persistent, talk to a GP or psychologist."
+          ]
+        },
+        "prompt": {
+          "placeholder": false,
+          "label": "From the dossier",
+          "paragraphs": [
+            "Next time that voice gets harsh, ask: would I say this to someone I love, and would it help them try again? Stay curious."
+          ]
+        },
+        "sources": {
+          "placeholder": false,
+          "label": "From the dossier",
+          "paragraphs": [
+            "Citations are copied from the research dossier. This page does not add sources."
+          ],
+          "works": [
+            {
+              "before": "Breines JG, Chen S (2012). Self-compassion increases self-improvement motivation. ",
+              "journal": "Personality & social psychology bulletin",
+              "after": " 38(9):1133-1143. ",
+              "doi": "https://doi.org/10.1177/0146167212445599",
+              "pmid": "22645164",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/22645164/"
+            },
+            {
+              "before": "Kross E, Bruehlman-Senecal E, Park J et al. (2014). Self-talk as a regulatory mechanism: how you do it matters. ",
+              "journal": "Journal of personality and social psychology",
+              "after": " 106(2):304-324. ",
+              "doi": "https://doi.org/10.1037/a0035173",
+              "pmid": "24467424",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/24467424/"
+            },
+            {
+              "before": "Moser JS, Dougherty A, Mattson WI et al. (2017). Third-person self-talk facilitates emotion regulation without engaging cognitive control: Converging evidence from ERP and fMRI. ",
+              "journal": "Scientific reports",
+              "after": " 7(1):4519. ",
+              "doi": "https://doi.org/10.1038/s41598-017-04047-3",
+              "pmid": "28674404",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/28674404/"
+            },
+            {
+              "before": "Ferrari, Hunt, Harrysunker et al. (2019). Self-Compassion Interventions and Psychosocial Outcomes: a Meta-Analysis of RCTs. ",
+              "journal": "Mindfulness",
+              "after": " 10(8):1455-1473. ",
+              "doi": "https://doi.org/10.1007/s12671-019-01134-6"
+            },
+            {
+              "before": "Curran T, Hill AP (2019). Perfectionism is increasing over time: A meta-analysis of birth cohort differences from 1989 to 2016. ",
+              "journal": "Psychological bulletin",
+              "after": " 145(4):410-429. ",
+              "doi": "https://doi.org/10.1037/bul0000138",
+              "pmid": "29283599",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/29283599/"
+            },
+            {
+              "before": "Alderson-Day B, Fernyhough C (2015). Inner Speech: Development, Cognitive Functions, Phenomenology, and Neurobiology. ",
+              "journal": "Psychological bulletin",
+              "after": " 141(5):931-965. ",
+              "doi": "https://doi.org/10.1037/bul0000021",
+              "pmid": "26011789",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/26011789/"
+            },
+            {
+              "before": "Hurlburt RT, Heavey CL, Kelsey JM (2013). Toward a phenomenology of inner speaking. ",
+              "journal": "Consciousness and cognition",
+              "after": " 22(4):1477-1494. ",
+              "doi": "https://doi.org/10.1016/j.concog.2013.10.003",
+              "pmid": "24184987",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/24184987/"
+            },
+            {
+              "before": "Finlay-Jones AL, Rees CS, Kane RT (2015). Self-Compassion, Emotion Regulation and Stress among Australian Psychologists: Testing an Emotion Regulation Model of Self-Compassion Using Structural Equation Modeling. ",
+              "journal": "PloS one",
+              "after": " 10(7):e0133481. ",
+              "doi": "https://doi.org/10.1371/journal.pone.0133481",
+              "pmid": "26207900",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/26207900/"
+            },
+            {
+              "before": "NEFF (2003). The Development and Validation of a Scale to Measure Self-Compassion. ",
+              "journal": "Self and Identity",
+              "after": " 2(3):223-250. ",
+              "doi": "https://doi.org/10.1080/15298860309027"
+            },
+            {
+              "before": "Gilbert P, McEwan K, Matos M et al. (2011). Fears of compassion: development of three self-report measures. ",
+              "journal": "Psychology and psychotherapy",
+              "after": " 84(3):239-255. ",
+              "doi": "https://doi.org/10.1348/147608310X526511",
+              "pmid": "22903867",
+              "pmidUrl": "https://pubmed.ncbi.nlm.nih.gov/22903867/"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "number": 5,
+      "chapter": "I",
+      "title": "Emotional Healing",
+      "question": "You're so strong. How much room does that leave you to say, 'I'm exhausted'?",
+      "cover": "/the-mind/covers/005",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "Placeholder cover, AI-generated still. A rough dark stone set on a cracked marble plinth.",
+      "status": "forthcoming",
+      "sensitive": true,
+      "slug": "005-emotional-healing"
+    },
+    {"number": 6, "chapter": "II", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "006"},
+    {"number": 7, "chapter": "II", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "007"},
+    {"number": 8, "chapter": "II", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "008"},
+    {"number": 9, "chapter": "II", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "009"},
+    {"number": 10, "chapter": "II", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "010"},
+    {"number": 11, "chapter": "III", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "011"},
+    {"number": 12, "chapter": "III", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "012"},
+    {"number": 13, "chapter": "III", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "013"},
+    {"number": 14, "chapter": "III", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "014"},
+    {"number": 15, "chapter": "III", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "015"},
+    {"number": 16, "chapter": "IV", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "016"},
+    {"number": 17, "chapter": "IV", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "017"},
+    {"number": 18, "chapter": "IV", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "018"},
+    {"number": 19, "chapter": "IV", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "019"},
+    {"number": 20, "chapter": "IV", "title": null, "question": null, "cover": null, "status": "forthcoming", "sensitive": false, "slug": "020"}
+  ]
+}

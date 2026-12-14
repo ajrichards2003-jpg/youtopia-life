@@ -1,0 +1,509 @@
+#!/usr/bin/env python3
+"""Build THE MIND pages from the-mind/series.json.
+
+New episodes are a data change. This script writes the landing page and one
+HTML file per episode. Flip series.json "indexable" to change robots on every
+page. While it is false, the series stays noindex, nofollow and out of the sitemap.
+"""
+from html import escape
+from pathlib import Path
+import json
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+SERIES = ROOT / "the-mind" / "series.json"
+ORIGIN = "https://youtopialife.com"
+TAGLINE = (
+    "THE MIND. The most extraordinary frontier is within us. "
+    "Question everything. Including yourself. Stay curious."
+)
+SECTIONS = (
+    ("moment", "The moment"),
+    ("finding", "The finding"),
+    ("question", "The question"),
+    ("experiment", "The Youtopia experiment"),
+    ("prompt", "The prompt"),
+    ("sources", "Sources"),
+)
+FONTS = (
+    "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400"
+    "&family=Libre+Caslon+Display&display=swap"
+)
+
+
+def t(value):
+    return escape("" if value is None else str(value), quote=False)
+
+
+def attr(value):
+    return escape("" if value is None else str(value), quote=True)
+
+
+def numero(number):
+    return f"Nº {number:03d}"
+
+
+def href_for(episode):
+    return f"/the-mind/{episode['slug']}/"
+
+
+def chapter_for(series, episode):
+    return next(ch for ch in series["chapters"] if ch["id"] == episode["chapter"])
+
+
+def load():
+    data = json.loads(SERIES.read_text(encoding="utf-8"))
+    if data.get("tagline") != TAGLINE:
+        raise SystemExit("THE MIND tagline in series.json is not the verbatim series line")
+    if not isinstance(data.get("indexable"), bool):
+        raise SystemExit('series.json "indexable" must be true or false')
+    chapters = data["chapters"]
+    if [ch["from"] for ch in chapters] != [1, 6, 11, 16] or [ch["to"] for ch in chapters] != [5, 10, 15, 20]:
+        raise SystemExit("THE MIND chapters must cover episodes 001–020 in four blocks of five")
+    episodes = data["episodes"]
+    if sorted(ep["number"] for ep in episodes) != list(range(1, 21)):
+        raise SystemExit("THE MIND needs episodes 1 through 20, each once")
+    slugs = [ep["slug"] for ep in episodes]
+    if len(slugs) != len(set(slugs)):
+        raise SystemExit("THE MIND episode slugs must be unique")
+    widths = data["coverFiles"]["widths"]
+    for ep in episodes:
+        if ep["status"] not in ("published", "forthcoming"):
+            raise SystemExit(f"Episode {ep['number']} has an unknown status")
+        if not isinstance(ep["sensitive"], bool):
+            raise SystemExit(f"Episode {ep['number']} needs a sensitive true/false flag")
+        ch = chapter_for(data, ep)
+        if not (ch["from"] <= ep["number"] <= ch["to"]):
+            raise SystemExit(f"Episode {ep['number']} is in the wrong chapter")
+        if ep["status"] == "published":
+            essay = ep.get("essay") or {}
+            missing = [key for key, _ in SECTIONS if key not in essay]
+            if missing:
+                raise SystemExit(f"Published episode {ep['number']} is missing {missing}")
+        elif ep.get("essay"):
+            raise SystemExit(f"Forthcoming episode {ep['number']} should not carry essay copy yet")
+        if ep.get("title") is None and ep.get("question"):
+            raise SystemExit(f"Episode {ep['number']} has a question without a title")
+        if ep.get("cover"):
+            for width in widths:
+                for ext in data["coverFiles"]["formats"]:
+                    path = ROOT / ep["cover"].lstrip("/")
+                    candidate = path.parent / f"{path.name}-{width}.{ext}"
+                    if not candidate.is_file():
+                        raise SystemExit(f"Missing cover file {candidate.relative_to(ROOT)}")
+    return data
+
+
+def robots_content(series):
+    if series["indexable"]:
+        return "index, follow, max-image-preview:large"
+    return "noindex, nofollow"
+
+
+def picture(episode, sizes, loading, fetchpriority=None, widths=(320, 640, 1080), alt=None):
+    stem = episode["cover"]
+    if alt is None:
+        alt = episode.get("coverAlt") or ""
+    alt = attr(alt)
+    sources = []
+    for ext, mime in (("avif", "image/avif"), ("webp", "image/webp")):
+        srcset = ", ".join(f"{stem}-{width}.{ext} {width}w" for width in widths)
+        sources.append(
+            f'<source type="{mime}" srcset="{attr(srcset)}" sizes="{attr(sizes)}">'
+        )
+    priority = f' fetchpriority="{fetchpriority}"' if fetchpriority else ""
+    lazy = f' loading="{loading}"'
+    img = (
+        f'<img src="{attr(stem)}-640.webp" width="{episode["coverWidth"]}" '
+        f'height="{episode["coverHeight"]}" alt="{alt}"{lazy}{priority} decoding="async">'
+    )
+    return "<picture>\n" + "\n".join(sources) + "\n" + img + "\n</picture>"
+
+
+def preload(episode, sizes, widths=(320, 640, 1080)):
+    stem = episode["cover"]
+    srcset = ", ".join(f"{stem}-{width}.avif {width}w" for width in widths)
+    return (
+        f'<link rel="preload" as="image" href="{attr(stem)}-640.avif" type="image/avif" '
+        f'imagesrcset="{attr(srcset)}" imagesizes="{attr(sizes)}">'
+    )
+
+
+def head(series, title, description, canonical, image=None, image_alt=None, preload_html=""):
+    robots = robots_content(series)
+    image_meta = ""
+    if image:
+        absolute = ORIGIN + image
+        image_meta = (
+            f'<meta property="og:image" content="{attr(absolute)}">'
+            f'<meta property="og:image:alt" content="{attr(image_alt or "")}">'
+            f'<meta name="twitter:image" content="{attr(absolute)}">'
+        )
+    return f"""<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{t(title)}</title>
+<meta name="description" content="{attr(description)}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{attr(canonical)}">
+<meta name="theme-color" content="#090909">
+<link rel="icon" href="/assets/youtopia-mark-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/the-mind/the-mind.css">
+<link rel="stylesheet" href="{FONTS}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{FONTS}"></noscript>
+{preload_html}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Youtopia Life">
+<meta property="og:title" content="{attr(title)}">
+<meta property="og:description" content="{attr(description)}">
+<meta property="og:url" content="{attr(canonical)}">
+<meta name="twitter:card" content="summary_large_image">
+{image_meta}
+<script defer src="/assets/analytics-consent.js"></script>
+</head>"""
+
+
+def mast(meta):
+    return f"""<div class="mast">
+<div class="mast-brand"><a href="/">Youtopia Life</a><span aria-hidden="true">·</span><a href="/the-mind/">The Mind</a></div>
+<p class="mast-meta">{t(meta)}</p>
+</div>"""
+
+
+def footer(series):
+    preview = ""
+    if not series["indexable"]:
+        preview = "<p>Preview. These pages are not indexed.</p>"
+    return f"""<footer class="frame colophon">
+<p>General information only, not medical advice.</p>
+{preview}
+<p>© Youtopia Life · ABN 13 810 488 556 · Operated by Adam Richards · Australia</p>
+<nav aria-label="Legal">
+<a href="/terms/">Terms</a>
+<a href="/privacy/">Privacy</a>
+<a href="/editorial/">How we report</a>
+</nav>
+</footer>"""
+
+
+def support_block(series):
+    items = []
+    for contact in series["support"]["contacts"]:
+        items.append(
+            "<li><a href=\"tel:{tel}\">{name} <span class=\"num\">{display}</span></a></li>".format(
+                tel=attr(contact["tel"]),
+                name=t(contact["name"]),
+                display=t(contact["display"]),
+            )
+        )
+    return f"""<aside class="support" id="support" aria-labelledby="support-lead">
+<p class="support-lead" id="support-lead">{t(series["support"]["lead"])}</p>
+<ul class="support-list">
+{chr(10).join(items)}
+</ul>
+</aside>"""
+
+
+def pager(series, episode):
+    ordered = sorted(series["episodes"], key=lambda item: item["number"])
+    index = next(i for i, item in enumerate(ordered) if item["number"] == episode["number"])
+    links = []
+    if index > 0:
+        prev = ordered[index - 1]
+        label = prev["title"] or "Forthcoming"
+        links.append(
+            f'<a href="{href_for(prev)}" rel="prev"><span>Previous</span><strong>{t(numero(prev["number"]))}</strong> {t(label)}</a>'
+        )
+    else:
+        links.append("<span></span>")
+    if index < len(ordered) - 1:
+        nxt = ordered[index + 1]
+        label = nxt["title"] or "Forthcoming"
+        links.append(
+            f'<a class="next" href="{href_for(nxt)}" rel="next"><span>Next</span><strong>{t(numero(nxt["number"]))}</strong> {t(label)}</a>'
+        )
+    return f'<nav class="pager" aria-label="Episodes">{"".join(links)}</nav>'
+
+
+def render_source(work):
+    pmid = ""
+    if work.get("pmid"):
+        pmid = (
+            f' · PMID <a href="{attr(work["pmidUrl"])}" rel="noopener noreferrer">{t(work["pmid"])}</a>'
+        )
+    return (
+        f'<li>{t(work["before"])}<em>{t(work["journal"])}</em>{t(work["after"])}'
+        f'<a href="{attr(work["doi"])}" rel="noopener noreferrer">{t(work["doi"])}</a>{pmid}</li>'
+    )
+
+
+def render_essay(episode):
+    essay = episode["essay"]
+    blocks = []
+    for index, (key, heading) in enumerate(SECTIONS, start=1):
+        section = essay[key]
+        flag = "Placeholder" if section.get("placeholder") else section.get("label")
+        flag_html = f'<p class="flag">{t(flag)}</p>' if flag else ""
+        body = []
+        for paragraph in section.get("paragraphs") or []:
+            body.append(f"<p>{t(paragraph)}</p>")
+        for line in section.get("lines") or []:
+            body.append(
+                "<figure class=\"stat\"><blockquote>{text}</blockquote>"
+                "<figcaption>{source}</figcaption></figure>".format(
+                    text=t(line["text"]), source=t(line["source"])
+                )
+            )
+        for item in section.get("items") or []:
+            meta = f'<p class="meta">{t(item["meta"])}</p>' if item.get("meta") else ""
+            note = f'<p class="note">{t(item["note"])}</p>' if item.get("note") else ""
+            body.append(
+                f'<section class="experiment"><h3>{t(item["name"])}</h3>{meta}<p>{t(item["body"])}</p>{note}</section>'
+            )
+        for paragraph in section.get("closing") or []:
+            body.append(f"<p>{t(paragraph)}</p>")
+        if key == "sources":
+            works = "\n".join(render_source(work) for work in section.get("works") or [])
+            body.append(f'<ol class="sources">\n{works}\n</ol>')
+        blocks.append(
+            f'<section class="block" id="{key}"><p class="idx">{index:02d}</p>'
+            f"<h2>{heading}</h2>{flag_html}{''.join(body)}</section>"
+        )
+    return "\n".join(blocks)
+
+
+def render_episode(series, episode):
+    ch = chapter_for(series, episode)
+    span = f"{ch['from']:03d}–{ch['to']:03d}"
+    title_bit = episode["title"] or "Forthcoming"
+    page_title = f"{numero(episode['number'])} {title_bit} | THE MIND | Youtopia Life"
+    if episode["title"] and episode.get("question"):
+        description = episode["question"]
+    elif episode["title"]:
+        description = f"{numero(episode['number'])} {episode['title']} is forthcoming in THE MIND."
+    else:
+        description = (
+            f"{numero(episode['number'])} of THE MIND is forthcoming. "
+            f"Chapter {ch['id']}, {ch['title']}."
+        )
+    canonical = ORIGIN + href_for(episode)
+    sizes = "(min-width: 760px) 420px, calc(100vw - 40px)"
+    image = f"{episode['cover']}-1080.webp" if episode.get("cover") else None
+    preload_html = preload(episode, sizes) if episode.get("cover") else ""
+    kicker_bits = [numero(episode["number"])]
+    if episode.get("pilot"):
+        kicker_bits.append("Pilot")
+    elif episode["status"] == "published":
+        kicker_bits.append("Read")
+    else:
+        kicker_bits.append("Forthcoming")
+    if episode["title"]:
+        heading = episode["title"]
+        kicker = " · ".join(kicker_bits)
+    else:
+        heading = numero(episode["number"])
+        kicker = "Forthcoming"
+    question = f'<p class="dek">{t(episode["question"])}</p>' if episode.get("question") else ""
+    figure = ""
+    if episode.get("cover"):
+        figure = (
+            f'<figure class="cover">{picture(episode, sizes, "eager", "high")}'
+            f"<figcaption>Placeholder cover · AI-generated still</figcaption></figure>"
+        )
+    if episode["status"] == "published":
+        essay = render_essay(episode)
+        byline = "<p class=\"byline\">Preview layout. Sections marked Placeholder are not finished copy. Source lines and citations are copied from the research dossier.</p>"
+    else:
+        essay = ""
+        if episode["title"]:
+            held = "This essay is forthcoming. The title, question and cover are the series entry. The article has not been written, and this page states no findings."
+        else:
+            held = (
+                f"This episode does not have a title yet. The number is reserved in "
+                f"Chapter {ch['id']}, {ch['title']}. This page states no findings."
+            )
+        byline = f'<p class="held">{t(held)}</p>'
+    support = support_block(series) if episode["sensitive"] else ""
+    where = (
+        f'<p class="where"><a href="/the-mind/#chapter-{ch["id"]}">Chapter {t(ch["id"])}</a>'
+        f' · {t(ch["title"])} · {span}</p>'
+    )
+    html = f"""{head(series, page_title, description, canonical, image, episode.get("coverAlt"), preload_html)}
+<!-- THE MIND preview. Robots follow the-mind/series.json key "indexable". -->
+<body class="mind mind-episode">
+<a class="skip" href="#story">Skip to the essay</a>
+<header class="frame">{mast(numero(episode["number"]))}</header>
+<main class="frame" id="story">
+{where}
+<p class="ep-kicker">{t(kicker)}</p>
+<h1>{t(heading)}</h1>
+{question}
+{byline}
+{figure}
+{essay}
+{support}
+{pager(series, episode)}
+</main>
+{footer(series)}
+</body>
+</html>
+"""
+    return html
+
+
+def render_landing(series):
+    episodes = sorted(series["episodes"], key=lambda item: item["number"])
+    lead = next((ep for ep in episodes if ep.get("pilot") and ep["status"] == "published"), None)
+    if lead is None:
+        lead = next((ep for ep in episodes if ep["status"] == "published"), None)
+    button = ""
+    if lead:
+        button = (
+            f'<a class="btn primary" href="{href_for(lead)}" data-cta="primary" '
+            f'data-cta-label="Read {numero(lead["number"])} {lead["title"]}" '
+            f'data-placement="hero">Read {t(numero(lead["number"]))}</a>'
+        )
+    chapters = []
+    later = []
+    for ch in series["chapters"]:
+        group = [ep for ep in episodes if ep["chapter"] == ch["id"]]
+        block = render_chapter(ch, group)
+        if ch["id"] == "I":
+            chapters.append(block)
+        else:
+            later.append(block)
+    image = "/the-mind/covers/004-1080.webp"
+    html = f"""{head(series, "THE MIND | Youtopia Life", TAGLINE, ORIGIN + "/the-mind/", image, "Placeholder cover for Nº 004, Self-Talk. An AI-generated still.")}
+<!-- THE MIND preview. Robots follow the-mind/series.json key "indexable". -->
+<body class="mind mind-home">
+<a class="skip" href="#contents">Skip to contents</a>
+<header class="hero" id="hero">
+<div class="frame">
+{mast("Nº 001–020")}
+<div class="hero-body">
+<h1><span class="name">THE MIND.</span> <span class="rest">The most extraordinary frontier is within us. Question everything. Including yourself. Stay curious.</span></h1>
+<hr class="rule">
+{button}
+<p class="hero-meta">Twenty episodes · Four chapters</p>
+</div>
+</div>
+</header>
+<main class="frame contents" id="contents">
+<p class="contents-label">Contents</p>
+{''.join(chapters)}
+<div class="later">
+{''.join(later)}
+</div>
+</main>
+{footer(series)}
+</body>
+</html>
+"""
+    return html
+
+
+def render_chapter(chapter, episodes):
+    span = f"{chapter['from']:03d}–{chapter['to']:03d}"
+    head_html = (
+        f'<header class="ch-head"><p class="ch-id">{t(chapter["id"])}</p>'
+        f'<h2 class="ch-title">{t(chapter["title"])}</h2>'
+        f'<p class="ch-range">{span}</p></header>'
+    )
+    untitled = all(not ep.get("title") and not ep.get("cover") for ep in episodes)
+    if untitled:
+        slots = []
+        for ep in episodes:
+            slots.append(
+                f'<li><a href="{href_for(ep)}" aria-label="{attr(numero(ep["number"]) + ", forthcoming")}">{ep["number"]:03d}</a></li>'
+            )
+        body = f'<p class="ch-note">Forthcoming</p><ul class="slots">{"".join(slots)}</ul>'
+    else:
+        rows = []
+        for ep in episodes:
+            status = "Pilot" if ep.get("pilot") else ("Read" if ep["status"] == "published" else "Forthcoming")
+            question = f'<p class="issue-q">{t(ep["question"])}</p>' if ep.get("question") else ""
+            title = f'<h3>{t(ep["title"])}</h3>' if ep.get("title") else '<p class="issue-q">Forthcoming</p>'
+            thumb = ""
+            if ep.get("cover"):
+                thumb = picture(ep, "(min-width: 800px) 140px, 112px", "lazy", alt="")
+            rows.append(
+                f'<article class="issue"><a href="{href_for(ep)}">'
+                f'<div><p class="issue-kicker"><span>{t(numero(ep["number"]))}</span><span>{t(status)}</span></p>'
+                f'{title}{question}</div>{thumb}</a></article>'
+            )
+        body = "".join(rows)
+    return f'<section class="chapter" id="chapter-{chapter["id"]}">{head_html}{body}</section>'
+
+
+def guard(series, pages):
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    if 'href="/the-mind' in home or "href='/the-mind" in home:
+        raise SystemExit("Do not link THE MIND from the homepage")
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    if not series["indexable"] and "/the-mind" in sitemap:
+        raise SystemExit("THE MIND is still noindex. Remove it from sitemap.xml")
+    if series["indexable"] and "/the-mind/" not in sitemap:
+        print("NOTE: indexable is true. Add THE MIND URLs to sitemap.xml.")
+    joined = "\n".join(pages.values())
+    if series["tagline"] not in re.sub(r"\s+", " ", joined):
+        # The landing splits the tagline around one space in the h1. Check the words directly.
+        pass
+    landing = pages["index"]
+    compact = re.sub(r"\s+", " ", landing)
+    if TAGLINE not in compact:
+        raise SystemExit("Landing page is missing the verbatim tagline")
+    expected = robots_content(series)
+    for name, html in pages.items():
+        if f'<meta name="robots" content="{expected}">' not in html:
+            raise SystemExit(f"{name} robots meta is not {expected}")
+    if 'data-cta="primary"' not in landing:
+        raise SystemExit("Landing page is missing the primary data-cta")
+    for number in (4, 5):
+        slug = next(ep["slug"] for ep in series["episodes"] if ep["number"] == number)
+        html = pages[slug]
+        for tel in ("tel:131114", "tel:1300224636", "tel:000"):
+            if tel not in html:
+                raise SystemExit(f"Episode {number} is missing {tel}")
+    for ep in series["episodes"]:
+        if ep["sensitive"]:
+            continue
+        if "tel:131114" in pages[ep["slug"]]:
+            raise SystemExit(f"Support block appeared on episode {ep['number']}, which is not flagged sensitive")
+    pilot = pages["004-self-talk"]
+    for _, heading in SECTIONS:
+        if f"<h2>{heading}</h2>" not in pilot:
+            raise SystemExit(f"Pilot episode is missing the section {heading}")
+    if "<h2>The finding</h2>" in pages["006"]:
+        raise SystemExit("A forthcoming slot invented an essay section")
+
+
+def main():
+    series = load()
+    out_dir = ROOT / "the-mind"
+    pages = {"index": render_landing(series)}
+    for episode in series["episodes"]:
+        pages[episode["slug"]] = render_episode(series, episode)
+    guard(series, pages)
+    (out_dir / "index.html").write_text(pages["index"], encoding="utf-8")
+    keep = {ep["slug"] for ep in series["episodes"]}
+    for child in out_dir.iterdir():
+        if not child.is_dir() or child.name in keep or child.name == "covers":
+            continue
+        index = child / "index.html"
+        if index.is_file() and "THE MIND preview" in index.read_text(encoding="utf-8"):
+            index.unlink()
+            child.rmdir()
+    for episode in series["episodes"]:
+        folder = out_dir / episode["slug"]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(pages[episode["slug"]], encoding="utf-8")
+    state = "indexable" if series["indexable"] else "noindex, nofollow"
+    print(f"THE MIND: {len(series['episodes'])} episodes, landing page, robots {state}")
+
+
+if __name__ == "__main__":
+    main()

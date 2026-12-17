@@ -1,0 +1,11 @@
+#top .burg-feature{background:#000!important;display:flex!important;align-items:center;justify-content:center;gap:2vw;padding:80px 5% 105px}
+#top .burg-feature:before,#top .burg-feature:after{display:none!important}
+#top .burg-art{order:2;width:min(47vw,700px);aspect-ratio:2;background:url(/assets/iroad-burg.webp) center 55%/100% auto no-repeat}
+#top .burg-text{position:relative;z-index:3;color:#faf8ef;text-align:left;font:16px/1.5 system-ui}
+#top .burg-text small{font-size:12px;letter-spacing:2px;color:#9fe7cd}
+#top .burg-text h2{font:normal clamp(40px,5.5vw,92px)/1 Georgia!important;letter-spacing:-.04em!important;margin:18px 0!important;color:#fff}
+#top .burg-text em{color:#75eac7}
+#top .burg-text p{color:#d6dedb;margin:16px 0;font:18px/1.5 system-ui}
+#top .burg-text a{display:inline-block;background:#76e6c4;color:#05100f;font:bold 17px system-ui;padding:14px 24px;border-radius:32px;text-decoration:none}
+#top .burg-text div{font-size:14px;margin-top:10px}
+@media(max-width:760px){#top .burg-feature{flex-direction:column;padding:65px 3% 100px;gap:0}#top .burg-art{order:0;width:min(82vw,58svh)}#top .burg-text{text-align:center}#top .burg-text small{font-size:10px}#top .burg-text p{font-size:15px;margin:10px 0}#top .burg-text h2{margin:8px 0!important;font-size:clamp(30px,5svh,48px)!important}}

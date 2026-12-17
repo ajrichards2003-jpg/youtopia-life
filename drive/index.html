@@ -2,7 +2,7 @@
 <html lang="en-AU"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IROAD X10-PRO | Youtopia Life × Automotive BURG Design</title>
-<meta name="description" content="Order the IROAD X10-PRO 128 GB dual dash cam direct from Automotive BURG Design. Youtopia Life follower offer, $749 plus freight.">
+<meta name="description" content="Order the IROAD X10-PRO 128 GB dual dash cam direct from Automotive BURG Design. Check current pricing, freight and availability.">
 <meta property="og:image" content="https://youtopialife.com/assets/iroad-burg.webp">
 <link rel="canonical" href="https://youtopialife.com/drive/">
 <script defer src="/assets/analytics-consent.js"></script>
@@ -15,11 +15,16 @@
 <h1>IROAD X10-PRO</h1>
 <p>128 GB dual dash cam · 4K front · Full HD rear</p>
 <p>When the camera detects an impact while driving, it saves the 10 seconds before and 20 seconds after. Review both views in the IROAD app.</p>
-<strong>$749</strong> AUD plus freight
-<p>To buy at the follower price, contact BURG directly. Mention Youtopia Life and your postcode for a freight quote. Confirm availability and delivery timing before ordering.</p>
+<div id="offer" hidden>
+<strong>$749</strong> AUD plus freight · Fitting extra
+<p>Save $250 on one 128 GB kit. At BURG checkout, select “Discount or gift card”, enter <b style="color:#80e9cb">YOUTOPIA</b> and select Apply. Check the price before paying.</p>
+<nav><a id="shop" data-cta="order" data-cta-label="iroad_shop_direct" href="https://www.burgdesign.com.au/dash-cam-cameras-driving-recorders-dvr/p/dual-camera-full-hd-driving-motor-cycle-recorder-7bynj">Shop at BURG →</a></nav>
+<p style="font-size:15px">Ends 24 December 2026 at 11.59 pm AEDT, while stocks last. Check delivery timing with BURG.</p></div>
+<p id="current">Contact BURG for current pricing and availability.</p>
+<details><summary style="cursor:pointer;color:#80e9cb;margin:16px auto">Ask about freight or installation</summary>
 <label for="postcode">Delivery postcode (optional)</label><br>
 <input id="postcode" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 3810" style="font:inherit;width:135px;padding:8px;margin:6px 0 12px">
-<div style="font-size:14px;margin-bottom:16px"><label><input type="checkbox" id="fit"> Ask about installation options</label><br>These details stay here until you send the email.</div>
+<div style="font-size:14px;margin-bottom:16px"><label><input type="checkbox" id="fit"> Ask about installation options</label><br>These details stay here until you send the email.</div></details>
 <nav><a id="order" data-cta="order" data-cta-label="iroad_email_direct" href="mailto:sales@burgdesign.com.au?subject=Youtopia%20Life%20IROAD%20X10-PRO">Email BURG for a quote</a>
 <a id="call" data-cta="order" data-cta-label="iroad_call_direct" href="tel:+61395559277">Call 03 9555 9277</a></nav>
 <p>sales@burgdesign.com.au<br><span id="ref">Quote YL-DIRECT</span></p>
@@ -31,11 +36,24 @@ const source = ['carousel','launch','flyer','short','gift','eve','story','featur
 const ref = 'YL-' + source.toUpperCase();
 document.getElementById('ref').textContent = 'Quote ' + ref;
 for(const id of ['order','call']) document.getElementById(id).dataset.ctaLabel='iroad_'+(id==='order'?'email':'call')+'_'+source;
+const shop=document.getElementById('shop'), url=new URL(shop.href);
+url.searchParams.set('utm_source','youtopialife');
+url.searchParams.set('utm_medium','referral');
+url.searchParams.set('utm_campaign','iroad_x10');
+url.searchParams.set('utm_content',source);
+shop.href=url.href;
+shop.dataset.ctaLabel='iroad_shop_'+source;
+const cutoff=Date.parse('2026-12-25T00:00:00+11:00');
 const zip=document.querySelector('#postcode'),fit=document.querySelector('#fit');
 function compose(){
+const active=Date.now()<cutoff;
+document.getElementById('offer').hidden=!active;
+document.getElementById('current').hidden=active;
 const pc=/^[0-9]{4}$/.test(zip.value)?zip.value:'_____';
-document.getElementById('order').href='mailto:sales@burgdesign.com.au?subject='+encodeURIComponent('Youtopia Life | IROAD X10-PRO | '+ref)+'&body='+encodeURIComponent('Hi BURG,\n\nPlease quote me for the IROAD X10-PRO 128 GB at the Youtopia Life price of $749 plus freight. Please confirm availability, delivery timing and total cost.\n\nMy postcode is '+pc+'.'+(fit.checked?' Please advise on installation options and separate fitting costs.':'')+'\nReference '+ref);
+document.getElementById('order').href='mailto:sales@burgdesign.com.au?subject='+encodeURIComponent('Youtopia Life | IROAD X10-PRO | '+ref)+'&body='+encodeURIComponent('Hi BURG,\n\nPlease quote me for the IROAD X10-PRO 128 GB'+(active?' with code YOUTOPIA at $749 plus freight':' at the current price')+'. Please confirm availability, delivery timing and total cost.\n\nMy postcode is '+pc+'.'+(fit.checked?' Please advise on installation options and separate fitting costs.':'')+'\nReference '+ref);
 }
 zip.oninput=fit.onchange=compose;
 compose();
+window.addEventListener('pageshow',compose);
+if(Date.now()<cutoff)setTimeout(compose,cutoff-Date.now()+100);
 </script></body></html>

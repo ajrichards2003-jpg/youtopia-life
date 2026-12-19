@@ -198,7 +198,8 @@ a { color: inherit; }
 .ch-note { letter-spacing: .08em; text-transform: none; font-weight: 500; font-size: .95rem; }
 
 .issue { margin: 0; }
-.issue a {
+.issue a,
+.issue-static {
   display: grid;
   grid-template-columns: 1fr 112px;
   gap: 18px 22px;
@@ -208,7 +209,8 @@ a { color: inherit; }
   text-decoration: none;
   color: inherit;
 }
-.chapter .issue:last-child a { border-bottom: 1px solid var(--line); }
+.chapter .issue:last-child a,
+.issue-list .issue:last-child :is(a, .issue-static) { border-bottom: 1px solid var(--line); }
 .issue picture { display: block; width: 112px; aspect-ratio: 4 / 5; }
 .issue img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .issue-kicker {
@@ -237,6 +239,7 @@ a { color: inherit; }
   text-wrap: pretty;
 }
 .issue a:hover img { opacity: .88; }
+.issue-static { cursor: default; }
 
 .slots {
   list-style: none;
@@ -377,6 +380,12 @@ a { color: inherit; }
   text-decoration: none;
 }
 .support-list li:last-child a { border-bottom: 1px solid var(--line); }
+.support h2.support-lead { font-weight: 400; }
+.support-note {
+  margin: 1.1rem 0 0;
+  color: var(--muted);
+  font-size: .92rem;
+}
 .support-list .num {
   font-variant-numeric: tabular-nums;
   letter-spacing: .03em;
@@ -460,7 +469,8 @@ a { color: inherit; }
   .later .ch-id { font-size: 2.35rem; }
   .later .ch-title { font-size: 1.45rem; line-height: 1.15; }
   .later .ch-head { column-gap: 12px; }
-  .issue a {
+  .issue a,
+  .issue-static {
     grid-template-columns: 1fr 140px;
     gap: 28px;
     padding: 28px 0;
@@ -541,7 +551,8 @@ a { color: inherit; }
 .mind-chapter .where { margin-top: 3rem; }
 
 .folio-list { list-style: none; margin: 1rem 0 0; padding: 0; }
-.folio-list a {
+.folio-list a,
+.folio-static {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -552,7 +563,14 @@ a { color: inherit; }
   text-decoration: none;
   color: inherit;
 }
-.folio-list li:last-child a { border-bottom: 1px solid var(--line); }
+.folio-list li:last-child :is(a, .folio-static) { border-bottom: 1px solid var(--line); }
+.source-tag {
+  margin: 0.2rem 0 1.2rem;
+  font: 500 .72rem/1.4 var(--sans);
+  letter-spacing: .16em;
+  text-transform: none;
+  color: var(--muted);
+}
 .folio-num {
   font-family: var(--serif);
   font-size: clamp(1.8rem, 6vw, 2.4rem);
@@ -632,5 +650,6 @@ a { color: inherit; }
   .contents { padding-top: 8rem; }
   .toc a { grid-template-columns: 4.5rem 1fr; padding: 2.8rem 0; }
   .opener { padding-top: 3.5rem; }
-  .issue a { padding: 2.4rem 0; }
+  .issue a,
+  .issue-static { padding: 2.4rem 0; }
 }

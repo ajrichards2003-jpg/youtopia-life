@@ -25,7 +25,7 @@ SECTIONS = (
     ("prompt", "The prompt"),
     ("sources", "Sources"),
 )
-COVER_CREDIT = "Placeholder cover · AI-generated still"
+COVER_CREDIT = "AI-generated image"
 
 
 def t(value):
@@ -79,9 +79,11 @@ def load():
             raise SystemExit(f"Episode {ep['number']} is in the wrong chapter")
         if ep["status"] == "published":
             essay = ep.get("essay") or {}
-            missing = [key for key, _ in SECTIONS if key not in essay]
-            if missing:
-                raise SystemExit(f"Published episode {ep['number']} is missing {missing}")
+            if not essay:
+                raise SystemExit(f"Published episode {ep['number']} has no essay")
+            unknown = [key for key in essay if key not in {name for name, _ in SECTIONS}]
+            if unknown:
+                raise SystemExit(f"Episode {ep['number']} has unknown essay sections {unknown}")
         elif ep.get("essay"):
             raise SystemExit(f"Forthcoming episode {ep['number']} should not carry essay copy yet")
         if ep.get("title") is None and ep.get("question"):
@@ -189,21 +191,25 @@ def footer(series):
 
 
 def support_block(series):
-    items = []
-    for contact in series["support"]["contacts"]:
-        items.append(
-            "<li><a href=\"tel:{tel}\">{name} <span class=\"num\">{display}</span></a></li>".format(
-                tel=attr(contact["tel"]),
-                name=t(contact["name"]),
-                display=t(contact["display"]),
-            )
-        )
-    return f"""<aside class="support" id="support" aria-labelledby="support-lead">
-<p class="support-lead" id="support-lead">{t(series["support"]["lead"])}</p>
+    return """<aside class="support" id="support" aria-labelledby="support-lead">
+<h2 class="support-lead" id="support-lead">You don't have to carry everything alone.</h2>
 <ul class="support-list">
-{chr(10).join(items)}
+<li><a href="tel:131114">Lifeline <span class="num">13 11 14</span></a></li>
+<li><a href="tel:1300224636">Beyond Blue <span class="num">1300 22 4636</span></a></li>
+<li><a href="tel:000">In an emergency, call <span class="num">000</span></a></li>
 </ul>
+<p class="support-note">General information, not medical or mental-health advice.</p>
 </aside>"""
+
+
+def pager_item(episode, rel):
+    label = episode["title"] or "Forthcoming"
+    word = "Previous" if rel == "prev" else "Next"
+    klass = "" if rel == "prev" else "next"
+    inner = f"<span>{word}</span><strong>{t(numero(episode['number']))}</strong> {t(label)}"
+    if episode["status"] == "published":
+        return f'<a class="{klass}" href="{href_for(episode)}" rel="{rel}">{inner}</a>'
+    return f'<span class="{klass}">{inner}</span>'
 
 
 def pager(series, episode):
@@ -211,19 +217,11 @@ def pager(series, episode):
     index = next(i for i, item in enumerate(ordered) if item["number"] == episode["number"])
     links = []
     if index > 0:
-        prev = ordered[index - 1]
-        label = prev["title"] or "Forthcoming"
-        links.append(
-            f'<a href="{href_for(prev)}" rel="prev"><span>Previous</span><strong>{t(numero(prev["number"]))}</strong> {t(label)}</a>'
-        )
+        links.append(pager_item(ordered[index - 1], "prev"))
     else:
         links.append("<span></span>")
     if index < len(ordered) - 1:
-        nxt = ordered[index + 1]
-        label = nxt["title"] or "Forthcoming"
-        links.append(
-            f'<a class="next" href="{href_for(nxt)}" rel="next"><span>Next</span><strong>{t(numero(nxt["number"]))}</strong> {t(label)}</a>'
-        )
+        links.append(pager_item(ordered[index + 1], "next"))
     return f'<nav class="pager" aria-label="Episodes">{"".join(links)}</nav>'
 
 
@@ -239,13 +237,35 @@ def render_source(work):
     )
 
 
+def film_figure(episode):
+    film = episode.get("film")
+    if not film:
+        return ""
+    return (
+        "<figure class=\"film\"><video controls playsinline preload=\"none\" "
+        "poster=\"{poster}\" width=\"{width}\" height=\"{height}\">"
+        "<source src=\"{src}\" type=\"video/mp4\"></video>"
+        "<figcaption><span class=\"cap\">{label}</span>"
+        "<span class=\"credit\">{credit}</span></figcaption></figure>".format(
+            poster=attr(film["poster"]),
+            width=int(film["width"]),
+            height=int(film["height"]),
+            src=attr(film["src"]),
+            label=t(film.get("label") or "Watch the film"),
+            credit=t(film.get("credit") or ""),
+        )
+    )
+
+
 def render_essay(episode):
     essay = episode["essay"]
     blocks = []
-    for index, (key, heading) in enumerate(SECTIONS, start=1):
+    shown = 0
+    for key, heading in SECTIONS:
+        if key not in essay:
+            continue
+        shown += 1
         section = essay[key]
-        flag = "Placeholder" if section.get("placeholder") else section.get("label")
-        flag_html = f'<p class="flag">{t(flag)}</p>' if flag else ""
         body = []
         first_paragraph = True
         for paragraph in section.get("paragraphs") or []:
@@ -268,37 +288,23 @@ def render_essay(episode):
             )
         for paragraph in section.get("closing") or []:
             body.append(f"<p>{t(paragraph)}</p>")
+        if key == "finding" and section.get("sourceTag"):
+            body.append(f'<p class="source-tag">{t(section["sourceTag"])}</p>')
+        if key == "finding" and section.get("caption"):
+            body.append(f'<p>{t(section["caption"])}</p>')
+        if key == "finding" and section.get("note"):
+            body.append(f'<p class="note">{t(section["note"])}</p>')
         if key == "sources":
             works = "\n".join(render_source(work) for work in section.get("works") or [])
             body.append(f'<ol class="sources">\n{works}\n</ol>')
         blocks.append(
-            f'<section class="block reveal" id="{key}"><p class="idx">{index:02d}</p>'
-            f"<h2>{heading}</h2>{flag_html}{''.join(body)}</section>"
+            f'<section class="block reveal" id="{key}"><p class="idx">{shown:02d}</p>'
+            f"<h2>{heading}</h2>{''.join(body)}</section>"
         )
-        if key == "moment" and episode.get("question"):
-            blocks.append(
-                "<blockquote class=\"pull\"><p>{question}</p>"
-                "<footer>{folio}</footer></blockquote>".format(
-                    question=t(episode["question"]),
-                    folio=t(f"THE MIND · {numero(episode['number'])}"),
-                )
-            )
-            film = episode.get("film")
+        if key == "finding":
+            film = film_figure(episode)
             if film:
-                blocks.append(
-                    "<figure class=\"film\"><video controls playsinline preload=\"none\" "
-                    "poster=\"{poster}\" width=\"{width}\" height=\"{height}\">"
-                    "<source src=\"{src}\" type=\"video/mp4\"></video>"
-                    "<figcaption><span class=\"cap\">{label}</span>"
-                    "<span class=\"credit\">{credit}</span></figcaption></figure>".format(
-                        poster=attr(film["poster"]),
-                        width=int(film["width"]),
-                        height=int(film["height"]),
-                        src=attr(film["src"]),
-                        label=t(film.get("label") or "Watch the film"),
-                        credit=t(film.get("credit") or ""),
-                    )
-                )
+                blocks.append(film)
     return "\n".join(blocks)
 
 
@@ -346,7 +352,7 @@ def render_episode(series, episode):
         )
     if episode["status"] == "published":
         essay = render_essay(episode)
-        byline = "<p class=\"byline\">Preview layout. Sections marked Placeholder are not finished copy. Source lines and citations are copied from the research dossier.</p>"
+        byline = ""
     else:
         essay = ""
         if episode["title"]:
@@ -357,7 +363,7 @@ def render_episode(series, episode):
                 f"Chapter {ch['id']}, {ch['title']}. This page states no findings."
             )
         byline = f'<p class="held">{t(held)}</p>'
-    support = support_block(series) if episode["sensitive"] else ""
+    support = support_block(series) if episode["status"] == "published" else ""
     where = (
         f'<p class="where"><a href="{chapter_href(ch)}">Chapter {t(ch["id"])}</a>'
         f' · {t(ch["title"])} · {span}</p>'
@@ -466,9 +472,8 @@ def render_chapter_page(series, chapter):
     episodes = [ep for ep in sorted(series["episodes"], key=lambda item: item["number"]) if ep["chapter"] == chapter["id"]]
     span = f"{chapter['from']:03d}–{chapter['to']:03d}"
     title = f"Chapter {chapter['id']} · {chapter['title']} | THE MIND | Youtopia Life"
-    description = chapter.get("standfirst") or "Placeholder. The opening lines for this chapter have not been written."
+    description = f"Chapter {chapter['id']} of THE MIND. {chapter['title']}. Episodes {span}."
     canonical = ORIGIN + chapter_href(chapter)
-    standfirst = chapter.get("standfirst") or description
     html = f"""{head(series, title, description, canonical)}
 <!-- THE MIND preview. Robots follow the-mind/series.json key "indexable". -->
 <body class="mind mind-chapter">
@@ -478,8 +483,6 @@ def render_chapter_page(series, chapter):
 <p class="label">Chapter {t(chapter["id"])}</p>
 <p class="opener-num" aria-hidden="true">{t(chapter["id"])}</p>
 <h1>{t(chapter["title"])}</h1>
-<p class="flag">Placeholder</p>
-<p class="standfirst">{t(standfirst)}</p>
 <hr class="hairline">
 <p class="label" id="chapter-contents">Contents · {span}</p>
 {render_chapter(chapter, episodes)}
@@ -498,10 +501,8 @@ def render_chapter(chapter, episodes):
         slots = []
         for ep in episodes:
             slots.append(
-                "<li class=\"reveal\"><a href=\"{href}\" aria-label=\"{label}\">"
-                "<span class=\"folio-num\">{num}</span><span class=\"folio-state\">Forthcoming</span></a></li>".format(
-                    href=href_for(ep),
-                    label=attr(numero(ep["number"]) + ", forthcoming"),
+                "<li class=\"reveal\"><span class=\"folio-static\">"
+                "<span class=\"folio-num\">{num}</span><span class=\"folio-state\">Forthcoming</span></span></li>".format(
                     num=f"{ep['number']:03d}",
                 )
             )
@@ -514,11 +515,14 @@ def render_chapter(chapter, episodes):
         thumb = ""
         if ep.get("cover"):
             thumb = picture(ep, "(min-width: 800px) 140px, 120px", "lazy", alt="")
-        rows.append(
-            f'<article class="issue reveal"><a href="{href_for(ep)}">'
+        inner = (
             f'<div><p class="issue-kicker"><span>{t(numero(ep["number"]))}</span><span>{t(status)}</span></p>'
-            f'{title}{question}</div>{thumb}</a></article>'
+            f'{title}{question}</div>{thumb}'
         )
+        if ep["status"] == "published":
+            rows.append(f'<article class="issue reveal"><a href="{href_for(ep)}">{inner}</a></article>')
+        else:
+            rows.append(f'<article class="issue"><div class="issue-static">{inner}</div></article>')
     credit = ""
     if any(ep.get("cover") for ep in episodes):
         credit = f'<p class="credit">{t(COVER_CREDIT)}</p>'
@@ -548,35 +552,48 @@ def guard(series, pages):
             raise SystemExit(f"{name} robots meta is not {expected}")
     if 'data-cta="primary"' not in landing:
         raise SystemExit("Landing page is missing the primary data-cta")
-    for number in (4, 5):
-        slug = next(ep["slug"] for ep in series["episodes"] if ep["number"] == number)
-        html = pages[slug]
-        for tel in ("tel:131114", "tel:1300224636", "tel:000"):
-            if tel not in html:
-                raise SystemExit(f"Episode {number} is missing {tel}")
-    for ep in series["episodes"]:
-        if ep["sensitive"]:
-            continue
-        if "tel:131114" in pages[ep["slug"]]:
-            raise SystemExit(f"Support block appeared on episode {ep['number']}, which is not flagged sensitive")
+    if "Placeholder" in joined:
+        raise SystemExit("A THE MIND page still contains a Placeholder label")
     pilot = pages["004-self-talk"]
-    for _, heading in SECTIONS:
-        if f"<h2>{heading}</h2>" not in pilot:
-            raise SystemExit(f"Pilot episode is missing the section {heading}")
-    if "<h2>The finding</h2>" in pages["006"]:
-        raise SystemExit("A forthcoming slot invented an essay section")
-    for chapter in series["chapters"]:
-        key = chapter["slug"]
-        html = pages[key]
-        if "Placeholder" not in html:
-            raise SystemExit(f"{key} is missing its placeholder standfirst")
-        if f'href="{chapter_href(chapter)}"' not in pages["index"]:
-            raise SystemExit(f"Landing contents does not link to {key}")
-    if 'class="drop"' not in pages["004-self-talk"] or 'class="pull"' not in pages["004-self-talk"]:
-        raise SystemExit("Pilot essay is missing the drop cap or pull quote")
-    pilot = pages["004-self-talk"]
+    required = [
+        "Nobody hears every thought you have.",
+        "But you do.",
+        "Perhaps you've mistaken criticism for discipline.",
+        "Research suggests self-compassion can strengthen the motivation to improve.",
+        "Breines &amp; Chen, 2012",
+        "In four lab experiments, mostly with university students, people who responded to a personal weakness, mistake or failure with self-compassion showed stronger motivation to improve themselves. In one experiment, they also spent longer studying after failing a test.",
+        "It's early research from student samples.",
+        "If you stopped being hard on yourself, what are you afraid would happen?",
+        "You don't have to carry everything alone.",
+        "General information, not medical or mental-health advice.",
+        "https://doi.org/10.1177/0146167212445599",
+        "Self-compassion increases self-improvement motivation",
+    ]
+    for line in required:
+        if line not in pilot:
+            raise SystemExit("Nº 004 is missing approved copy: " + line)
+    for banned in ("Kross", "Ferrari", "585", "Gilbert", "The Youtopia experiment", "free"):
+        if banned in pilot:
+            raise SystemExit("Nº 004 still contains disallowed copy: " + banned)
+    for tel in ("tel:131114", "tel:1300224636", "tel:000"):
+        if tel not in pilot:
+            raise SystemExit("Nº 004 is missing " + tel)
     if 'preload="none"' not in pilot or "autoplay" in pilot or "playsinline" not in pilot:
         raise SystemExit("Pilot film must use playsinline, preload none, and no autoplay")
+    for ep in series["episodes"]:
+        if ep["status"] == "published":
+            continue
+        if ep["slug"] in pages:
+            raise SystemExit(f"Forthcoming episode {ep['number']} must not have a page")
+        if f'href="{href_for(ep)}"' in joined:
+            raise SystemExit(f"Forthcoming episode {ep['number']} is still linked")
+    for chapter in series["chapters"]:
+        if f'href="{chapter_href(chapter)}"' not in landing:
+            raise SystemExit(f"Landing contents does not link to {chapter['slug']}")
+    if series["indexable"]:
+        for path in ["/the-mind/", "/the-mind/chapter-i/", "/the-mind/chapter-ii/", "/the-mind/chapter-iii/", "/the-mind/chapter-iv/", "/the-mind/004-self-talk/"]:
+            if "https://youtopialife.com" + path not in sitemap:
+                raise SystemExit("Sitemap is missing " + path)
 
 
 def main():
@@ -584,12 +601,13 @@ def main():
     out_dir = ROOT / "the-mind"
     pages = {"index": render_landing(series)}
     for episode in series["episodes"]:
-        pages[episode["slug"]] = render_episode(series, episode)
+        if episode["status"] == "published":
+            pages[episode["slug"]] = render_episode(series, episode)
     for chapter in series["chapters"]:
         pages[chapter["slug"]] = render_chapter_page(series, chapter)
     guard(series, pages)
     (out_dir / "index.html").write_text(pages["index"], encoding="utf-8")
-    keep = {ep["slug"] for ep in series["episodes"]}
+    keep = {ep["slug"] for ep in series["episodes"] if ep["status"] == "published"}
     keep.update(ch["slug"] for ch in series["chapters"])
     keep.update({"covers", "fonts", "film"})
     for child in out_dir.iterdir():
@@ -600,6 +618,8 @@ def main():
             index.unlink()
             child.rmdir()
     for episode in series["episodes"]:
+        if episode["status"] != "published":
+            continue
         folder = out_dir / episode["slug"]
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(pages[episode["slug"]], encoding="utf-8")

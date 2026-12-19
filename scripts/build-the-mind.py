@@ -561,7 +561,7 @@ def guard(series, pages):
         "Perhaps you've mistaken criticism for discipline.",
         "Research suggests self-compassion can strengthen the motivation to improve.",
         "Breines &amp; Chen, 2012",
-        "In four lab experiments, mostly with university students, people who responded to a personal weakness, mistake or failure with self-compassion showed stronger motivation to improve themselves. In one experiment, they also spent longer studying after failing a test.",
+        "In four experiments, mostly with university students, people who responded to a personal weakness, mistake or failure with self-compassion showed more motivation to improve, or a stronger belief that they could. In one experiment, they also spent longer studying after failing a test than people who did nothing.",
         "It's early research from student samples.",
         "If you stopped being hard on yourself, what are you afraid would happen?",
         "You don't have to carry everything alone.",

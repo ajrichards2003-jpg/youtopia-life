@@ -1,0 +1,325 @@
+{
+  "indexable": true,
+  "indexableNote": "Single preview flag. false writes noindex, nofollow on every THE MIND page and keeps the series out of the sitemap. Set true when the series should be indexed, then add the page URLs to sitemap.xml.",
+  "tagline": "THE MIND. The most extraordinary frontier is within us. Question everything. Including yourself. Stay curious.",
+  "coverFiles": {
+    "widths": [
+      320,
+      640,
+      1080
+    ],
+    "formats": [
+      "avif",
+      "webp"
+    ],
+    "note": "Each episode cover value is a URL stem. Files are {stem}-{width}.avif and {stem}-{width}.webp at the widths listed. To swap artwork, replace those files in place and keep the stem. coverWidth and coverHeight reserve the 4:5 layout."
+  },
+  "support": {
+    "lead": "If this brings something up, you don't have to carry it alone.",
+    "contacts": [
+      {
+        "name": "Lifeline",
+        "display": "13 11 14",
+        "tel": "131114"
+      },
+      {
+        "name": "Beyond Blue",
+        "display": "1300 22 4636",
+        "tel": "1300224636"
+      },
+      {
+        "name": "In an emergency, call",
+        "display": "000",
+        "tel": "000"
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "id": "I",
+      "slug": "chapter-i",
+      "title": "The relationship with yourself",
+      "from": 1,
+      "to": 5
+    },
+    {
+      "id": "II",
+      "slug": "chapter-ii",
+      "title": "The invisible mind",
+      "from": 6,
+      "to": 10
+    },
+    {
+      "id": "III",
+      "slug": "chapter-iii",
+      "title": "The patterns that shape us",
+      "from": 11,
+      "to": 15
+    },
+    {
+      "id": "IV",
+      "slug": "chapter-iv",
+      "title": "The art of being human",
+      "from": 16,
+      "to": 20
+    }
+  ],
+  "episodes": [
+    {
+      "number": 1,
+      "chapter": "I",
+      "title": "Gratitude",
+      "question": "Did one bad moment get to name your whole day?",
+      "cover": "/the-mind/covers/001",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "AI-generated still. A dark sphere and white flowers in a bowl on black marble.",
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "001-gratitude"
+    },
+    {
+      "number": 2,
+      "chapter": "I",
+      "title": "Neuroplasticity",
+      "question": "When did you last let yourself be a beginner?",
+      "cover": "/the-mind/covers/002",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "AI-generated still. A dark sculpted brain with a maze-like surface and a thin mint line.",
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "002-neuroplasticity"
+    },
+    {
+      "number": 3,
+      "chapter": "I",
+      "title": "Goal Setting",
+      "question": "What day of the week is 'someday'?",
+      "cover": "/the-mind/covers/003",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "AI-generated still. An old key on a stone plinth before an open doorway.",
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "003-goal-setting"
+    },
+    {
+      "number": 4,
+      "chapter": "I",
+      "title": "Self-Talk",
+      "question": "If you stopped being hard on yourself, what are you afraid would happen?",
+      "cover": "/the-mind/covers/004",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "AI-generated still. Two hands, one open and one pointing, before a dark mirror.",
+      "status": "published",
+      "sensitive": true,
+      "pilot": true,
+      "slug": "004-self-talk",
+      "film": {
+        "src": "/the-mind/film/004-self-talk.mp4",
+        "poster": "/the-mind/film/004-self-talk-poster.webp",
+        "width": 720,
+        "height": 1280,
+        "label": "Watch the film",
+        "credit": "Pilot film · Nº 004 · Self-Talk · AI-generated"
+      },
+      "essay": {
+        "moment": {
+          "paragraphs": [
+            "Nobody hears every thought you have.",
+            "But you do.",
+            "Perhaps you've mistaken criticism for discipline."
+          ]
+        },
+        "finding": {
+          "paragraphs": [
+            "Research suggests self-compassion can strengthen the motivation to improve."
+          ],
+          "sourceTag": "Breines & Chen, 2012",
+          "caption": "In four experiments, mostly with university students, people who responded to a personal weakness, mistake or failure with self-compassion showed more motivation to improve, or a stronger belief that they could. In one experiment, they also spent longer studying after failing a test than people who did nothing.",
+          "note": "It's early research from student samples."
+        },
+        "prompt": {
+          "paragraphs": [
+            "If you stopped being hard on yourself, what are you afraid would happen?"
+          ]
+        },
+        "sources": {
+          "works": [
+            {
+              "before": "Breines, J. G., & Chen, S. (2012). Self-compassion increases self-improvement motivation. ",
+              "journal": "Personality and Social Psychology Bulletin",
+              "after": ", 38(9), 1133–1143. ",
+              "doi": "https://doi.org/10.1177/0146167212445599"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "number": 5,
+      "chapter": "I",
+      "title": "Emotional Healing",
+      "question": "You're so strong. How much room does that leave you to say, 'I'm exhausted'?",
+      "cover": "/the-mind/covers/005",
+      "coverWidth": 1080,
+      "coverHeight": 1350,
+      "coverAlt": "AI-generated still. A rough stone on a marble plinth beside an empty plinth.",
+      "status": "forthcoming",
+      "sensitive": true,
+      "slug": "005-emotional-healing"
+    },
+    {
+      "number": 6,
+      "chapter": "II",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "006"
+    },
+    {
+      "number": 7,
+      "chapter": "II",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "007"
+    },
+    {
+      "number": 8,
+      "chapter": "II",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "008"
+    },
+    {
+      "number": 9,
+      "chapter": "II",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "009"
+    },
+    {
+      "number": 10,
+      "chapter": "II",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "010"
+    },
+    {
+      "number": 11,
+      "chapter": "III",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "011"
+    },
+    {
+      "number": 12,
+      "chapter": "III",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "012"
+    },
+    {
+      "number": 13,
+      "chapter": "III",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "013"
+    },
+    {
+      "number": 14,
+      "chapter": "III",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "014"
+    },
+    {
+      "number": 15,
+      "chapter": "III",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "015"
+    },
+    {
+      "number": 16,
+      "chapter": "IV",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "016"
+    },
+    {
+      "number": 17,
+      "chapter": "IV",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "017"
+    },
+    {
+      "number": 18,
+      "chapter": "IV",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "018"
+    },
+    {
+      "number": 19,
+      "chapter": "IV",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "019"
+    },
+    {
+      "number": 20,
+      "chapter": "IV",
+      "title": null,
+      "question": null,
+      "cover": null,
+      "status": "forthcoming",
+      "sensitive": false,
+      "slug": "020"
+    }
+  ]
+}

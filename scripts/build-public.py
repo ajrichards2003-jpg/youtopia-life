@@ -6,6 +6,7 @@ scripts, PR notes, package manifests and internal QA documents.
 """
 import json
 import re
+import runpy
 import sys
 from pathlib import Path
 from shutil import copy2, rmtree
@@ -16,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public-site"
 sys.path.insert(0, str(ROOT / "tools"))
 from analytics_config import POSTHOG_HOST, POSTHOG_TOKEN, POSTHOG_UI_HOST  # noqa: E402
+
+# THE MIND pages are generated from the-mind/series.json before the public copy.
+runpy.run_path(str(ROOT / "scripts" / "build-the-mind.py"), run_name="__main__")
 
 # The repository also contains operational material that must never be served.
 BLOCKED_DIRS = {
